@@ -202,6 +202,6 @@ class BoardScreen(Screen):
     @on(TaskCard.Clicked)
     def _card_clicked(self, event: TaskCard.Clicked) -> None:
         before = self.model.selected
-        if self.model.select_id(event.task.id):
+        if self.model.select_id(event.item.id):
             self._apply_selection(before.id if before else None)
-            self.app.open_task(event.task)
+            self.app.open_task(event.item)

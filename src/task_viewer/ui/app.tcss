@@ -131,3 +131,101 @@ Footer {
     color: #6272a4;
     margin-top: 1;
 }
+
+/* ---------- detalhes ---------- */
+
+#detail-dialog {
+    width: 90%;
+    height: 92%;
+    padding: 0 1;
+    border: round #bd93f9;
+    border-title-color: #ff79c6;
+    border-title-style: bold;
+    border-subtitle-color: #6272a4;
+}
+
+#detail-body {
+    height: 1fr;
+    scrollbar-size-vertical: 1;
+    scrollbar-color: #44475a;
+    scrollbar-color-hover: #6272a4;
+    scrollbar-color-active: #bd93f9;
+    scrollbar-background: #282a36;
+}
+
+#detail-hint {
+    height: 1;
+    text-align: center;
+}
+
+.header-row {
+    height: auto;
+    padding: 0 1;
+}
+.header-label {
+    width: 15;
+    color: #bd93f9;
+    text-style: bold;
+}
+.header-value {
+    width: 1fr;
+}
+.chips {
+    width: 1fr;
+    height: auto;
+}
+.chip {
+    width: auto;
+    padding: 0 1;
+    background: #343746;
+}
+.chip:hover {
+    background: #6272a4;
+}
+.chip.chosen {
+    background: #bd93f9;
+    color: #282a36;
+    text-style: bold;
+}
+.chip.missing {
+    background: #3a2a30;
+}
+
+#meta {
+    margin: 1 1 0 1;
+    padding: 0 0 1 0;
+    border-bottom: solid #44475a;
+}
+
+.section {
+    height: auto;
+    padding: 0 1;
+    margin-top: 1;
+}
+.section-title {
+    color: #50fa7b;
+    text-style: bold;
+}
+.section.refusal .section-title {
+    color: #ff5555;
+}
+.section-body {
+    margin: 0 0 0 2;
+    background: transparent;
+}
+.section-body.empty {
+    color: #6272a4;
+    text-style: italic;
+}
+
+.field.focused {
+    background: #44475a;
+    outline-left: outer #ff79c6;
+}
+.field.focused .header-label, .field.focused .section-title {
+    color: #ff79c6;
+}
+.chip.missing.chosen {
+    background: #ff5555;
+    color: #282a36;
+}

@@ -11,6 +11,7 @@ from ..model import Task
 from ..recent import RecentDirs, default_recent_file
 from .board import BoardScreen
 from .confirm import ConfirmQuitScreen
+from .detail import TaskDetailScreen
 
 
 class TaskViewerApp(App):
@@ -85,7 +86,8 @@ class TaskViewerApp(App):
         await self.reload()
 
     def open_task(self, task: Task) -> None:
-        raise NotImplementedError
+        """Abre a task numa janela interna sobre a atual (pilha)."""
+        self.push_screen(TaskDetailScreen(task, self.backlog))
 
     def action_confirm_quit(self) -> None:
         def done(yes: bool | None) -> None:
