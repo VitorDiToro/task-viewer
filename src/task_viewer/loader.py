@@ -1,0 +1,90 @@
+"""Localiza e carrega o diretório de backlog."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from pathlib import Path
+
+from .model import Task
+from .parser import ParseError, parse_task
+
+_ID_LINE = re.compile(r"^id\s*:", re.MULTILINE)
+
+
+class BacklogNotFound(Exception):
+    def __init__(self, path: Path) -> None:
+        super().__init__(f"Nenhuma estrutura de backlog e tasks foi encontrada em {path}")
+        self.path = path
+
+
+@dataclass(frozen=True)
+class Backlog:
+    dir: Path
+    tasks: tuple[Task, ...]
+    warnings: tuple[str, ...] = ()
+
+    def by_id(self, task_id: str) -> Task | None:
+        key = task_id.strip().casefold()
+        for task in self.tasks:
+            if task.id.casefold() == key:
+                return task
+        return None
+
+
+def _task_files(directory: Path) -> list[Path]:
+    try:
+        files = [p for p in directory.iterdir() if p.suffix.lower() == ".md" and p.is_file()]
+    except OSError:
+        return []
+    return sorted(p for p in files if p.name.casefold() != "readme.md")
+
+
+def _looks_like_task(path: Path) -> bool:
+    try:
+        head = path.read_text(encoding="utf-8", errors="replace")[:4096]
+    except OSError:
+        return False
+    head = head.lstrip("﻿").replace("\r\n", "\n")
+    if not head.startswith("---"):
+        return False
+    end = head.find("\n---", 3)
+    front = head[: end if end != -1 else len(head)]
+    return bool(_ID_LINE.search(front))
+
+
+def _has_tasks(directory: Path) -> bool:
+    return directory.is_dir() and any(_looks_like_task(p) for p in _task_files(directory))
+
+
+def resolve_backlog_dir(path: Path) -> Path:
+    path = Path(path).expanduser()
+    for candidate in (path, path / "backlog"):
+        if _has_tasks(candidate):
+            return candidate.resolve() if not candidate.is_absolute() else candidate
+    raise BacklogNotFound(path)
+
+
+def load_backlog(path: Path) -> Backlog:
+    directory = resolve_backlog_dir(path)
+    tasks: list[Task] = []
+    warnings: list[str] = []
+    for file in _task_files(directory):
+        if not _looks_like_task(file):
+            continue
+        try:
+            tasks.append(parse_task(file))
+        except ParseError as exc:
+            warnings.append(str(exc))
+    return Backlog(directory, tuple(tasks), tuple(warnings))
+
+
+def snapshot(directory: Path) -> dict[str, float]:
+    """Nome → mtime dos .md do diretório; usado para detectar mudanças."""
+    out: dict[str, float] = {}
+    for file in _task_files(directory) if directory.is_dir() else []:
+        try:
+            out[file.name] = file.stat().st_mtime
+        except OSError:
+            pass
+    return out
