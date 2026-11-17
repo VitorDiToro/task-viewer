@@ -200,3 +200,36 @@ async def test_focusing_link_field_keeps_header_visible(make_app, project):
         await pilot.press("shift+tab")  # Related to
         await pilot.pause()
         assert body.scroll_y == 0
+
+
+async def test_open_detail_refreshes_on_reload_and_keeps_focus(make_app, project):
+    import os
+    import time
+
+    app = make_app(project)
+    async with app.run_test(size=SIZE) as pilot:
+        screen = await open_task3(pilot, app)
+        await pilot.press("tab", "tab", "right")  # Dependencies, task-99
+        f = project / "backlog" / "task-3-fase-2-gui.md"
+        f.write_text(f.read_text().replace("title: 'Fase 2: GUI'", "title: 'Fase 2: GUI nova'"))
+        t = time.time() + 10
+        os.utime(f, (t, t))
+        await app.check_reload()
+        await pilot.pause()
+        assert app.screen is screen
+        assert screen.item.title == "Fase 2: GUI nova"
+        assert "Fase 2: GUI nova" in text_of(screen.query_one("#v-title"))
+        assert focused_ids(screen) == ["f-dependencies"]
+        assert [c.target for c in screen.query(".chip.chosen")] == ["task-99"]
+
+
+async def test_open_detail_survives_task_removal(make_app, project):
+    app = make_app(project)
+    async with app.run_test(size=SIZE) as pilot:
+        screen = await open_task3(pilot, app)
+        (project / "backlog" / "task-3-fase-2-gui.md").unlink()
+        await app.check_reload()
+        await pilot.pause()
+        assert app.screen is screen
+        assert screen.item.title == "Fase 2: GUI"
+        assert any("removida" in n.message for n in app._notifications)

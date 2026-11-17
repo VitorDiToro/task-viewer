@@ -282,3 +282,20 @@ class TaskDetailScreen(ModalScreen):
 
     def action_close(self) -> None:
         self.dismiss()
+
+    # ---- recarga -------------------------------------------------------------------
+    async def update_from(self, backlog: Backlog) -> None:
+        """Redesenha com a versão nova da task, mantendo foco e rolagem."""
+        fresh = backlog.by_id(self.item.id)
+        if fresh is None:
+            self.backlog = backlog
+            self.notify(f"{self.item.id} foi removida do backlog; mostrando a última versão lida.", severity="warning")
+            return
+        old_ring, old_scroll = self.ring, self.body.scroll_y
+        self.item, self.backlog = fresh, backlog
+        self.ring = FocusRing.for_task(fresh)
+        if old_ring.highlighted and old_ring.current in self.ring.fields:
+            self.ring.focus(old_ring.current, old_ring.link_index)
+        await self.recompose()
+        self.on_mount()
+        self.body.scroll_to(y=old_scroll, animate=False, immediate=True)

@@ -53,14 +53,15 @@ def _looks_like_task(path: Path) -> bool:
     return bool(_ID_LINE.search(front))
 
 
-def _has_tasks(directory: Path) -> bool:
+def has_tasks(directory: Path) -> bool:
+    """O diretório contém ao menos um arquivo de task?"""
     return directory.is_dir() and any(_looks_like_task(p) for p in _task_files(directory))
 
 
 def resolve_backlog_dir(path: Path) -> Path:
     path = Path(path).expanduser()
     for candidate in (path, path / "backlog"):
-        if _has_tasks(candidate):
+        if has_tasks(candidate):
             return candidate.resolve() if not candidate.is_absolute() else candidate
     raise BacklogNotFound(path)
 

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+from functools import lru_cache
 from pathlib import Path
 from typing import Iterable
 
@@ -16,7 +17,7 @@ from textual.suggester import Suggester
 from textual.widgets import DirectoryTree, Input, OptionList, Static
 from textual.widgets.option_list import Option
 
-from ..loader import BacklogNotFound, resolve_backlog_dir
+from ..loader import BacklogNotFound, has_tasks, resolve_backlog_dir
 from . import palette as P
 from .board import pretty_path
 
@@ -44,6 +45,29 @@ class PathSuggester(Suggester):
         return value + visible[0][len(prefix) :] + "/"
 
 
+@lru_cache(maxsize=2048)
+def _backlog_kind(path: str) -> str:
+    p = Path(path)
+    try:
+        if has_tasks(p):
+            return "backlog"
+        if has_tasks(p / "backlog"):
+            return "projeto"
+    except OSError:
+        pass
+    return ""
+
+
+def decorate_label(label: Text, path: Path) -> Text:
+    """Acrescenta um marcador às pastas que são (ou contêm) um backlog."""
+    kind = _backlog_kind(str(path))
+    if not kind:
+        return label
+    out = label.copy()
+    out.append("  ◆ backlog" if kind == "projeto" else "  ◆ tasks", style=f"bold {P.GREEN}")
+    return out
+
+
 class DirTree(DirectoryTree):
     """Árvore só com diretórios (sem os ocultos); 'o' abre o destacado."""
 
@@ -51,6 +75,12 @@ class DirTree(DirectoryTree):
 
     def filter_paths(self, paths: Iterable[Path]) -> Iterable[Path]:
         return [p for p in paths if p.is_dir() and not p.name.startswith(".")]
+
+    def render_label(self, node, base_style, style) -> Text:
+        label = super().render_label(node, base_style, style)
+        if node.data is None:
+            return label
+        return decorate_label(label, Path(node.data.path))
 
     async def action_open_highlighted(self) -> None:
         node = self.cursor_node
@@ -110,6 +140,7 @@ class OpenDirScreen(ModalScreen[None]):
             )
 
     def on_mount(self) -> None:
+        _backlog_kind.cache_clear()
         self.query_one("#open-dialog").border_title = " Abrir backlog "
         self._validate(self.query_one("#path", Input).value)
 

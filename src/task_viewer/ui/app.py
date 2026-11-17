@@ -78,6 +78,10 @@ class TaskViewerApp(App):
         self.backlog = backlog
         self._snapshot = snapshot(backlog.dir)
         await self.board.show_backlog(backlog, keep_selection=keep_selection)
+        if keep_selection:
+            for screen in self.screen_stack:
+                if isinstance(screen, TaskDetailScreen):
+                    await screen.update_from(backlog)
         if backlog.warnings and (changed_dir or not keep_selection):
             lines = "\n".join(backlog.warnings[:5])
             more = f"\n… e mais {len(backlog.warnings) - 5}" if len(backlog.warnings) > 5 else ""

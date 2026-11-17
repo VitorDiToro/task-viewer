@@ -193,3 +193,15 @@ async def test_help_opens_and_closes(make_app, project):
         await pilot.press("q")
         await pilot.pause()
         assert isinstance(app.screen, BoardScreen)
+
+
+def test_backlog_marker(project, tmp_path):
+    from rich.text import Text
+
+    from task_viewer.ui.opendir import decorate_label
+
+    assert "backlog" in decorate_label(Text("proj"), project).plain
+    assert "backlog" in decorate_label(Text("backlog"), project / "backlog").plain
+    plain = tmp_path / "nada"
+    plain.mkdir()
+    assert decorate_label(Text("nada"), plain).plain == "nada"
