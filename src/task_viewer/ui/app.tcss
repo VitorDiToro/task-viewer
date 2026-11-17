@@ -1,0 +1,133 @@
+/* Task Viewer — tema Dracula */
+
+Screen {
+    background: #282a36;
+    color: #f8f8f2;
+}
+
+ModalScreen {
+    background: #191a21 60%;
+    align: center middle;
+}
+
+/* ---------- quadro ---------- */
+
+#topbar {
+    height: 1;
+    background: #21222c;
+    color: #f8f8f2;
+}
+
+#filter {
+    display: none;
+    height: 3;
+    margin: 0 1;
+    border: round #f1fa8c;
+    background: #282a36;
+}
+#filter.visible {
+    display: block;
+}
+
+#columns {
+    height: 1fr;
+    padding: 0 0 0 0;
+}
+
+.column {
+    width: 1fr;
+    height: 1fr;
+    margin: 0 0 0 0;
+    border: round #44475a;
+    padding: 0 0;
+}
+.column.active {
+    border: round #bd93f9;
+}
+
+.column-title {
+    height: 1;
+    padding: 0 1;
+    text-align: center;
+    background: #21222c;
+}
+
+CardList {
+    height: 1fr;
+    scrollbar-size-vertical: 1;
+    scrollbar-color: #44475a;
+    scrollbar-color-hover: #6272a4;
+    scrollbar-color-active: #bd93f9;
+    scrollbar-background: #282a36;
+}
+
+.card {
+    height: auto;
+    margin: 1 1 0 1;
+    padding: 0 1;
+    background: #2f3241;
+    border-left: outer #44475a;
+}
+.card:hover {
+    background: #383a4a;
+}
+.card.done {
+    background: #262833;
+    border-left: outer #3b3f51;
+}
+.card.refused {
+    background: #33252b;
+    border-left: outer #ff5555;
+}
+.card.unknown {
+    border-left: outer #f1fa8c;
+}
+.card.selected {
+    background: #44475a;
+    border-left: outer #bd93f9;
+    outline-left: none;
+}
+.card.selected.refused {
+    background: #4a3038;
+    border-left: outer #ff79c6;
+}
+
+Footer {
+    background: #21222c;
+}
+
+/* ---------- pop-ups ---------- */
+
+.dialog {
+    background: #282a36;
+    border: round #bd93f9;
+    padding: 1 2;
+}
+
+#quit-dialog {
+    width: 46;
+    height: auto;
+    border: round #ff79c6;
+}
+#quit-question {
+    width: 100%;
+    text-align: center;
+    text-style: bold;
+    color: #f8f8f2;
+    margin-bottom: 1;
+}
+#quit-buttons {
+    width: 100%;
+    height: auto;
+    align: center middle;
+}
+#quit-buttons Button {
+    margin: 0 2;
+    min-width: 10;
+}
+#quit-hint {
+    width: 100%;
+    text-align: center;
+    color: #6272a4;
+    margin-top: 1;
+}
