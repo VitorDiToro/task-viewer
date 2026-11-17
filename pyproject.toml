@@ -1,0 +1,25 @@
+[project]
+name = "task-viewer"
+version = "0.1.0"
+description = "Visualizador TUI para backlogs no formato managing-backlog-tasks"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["textual>=8.0", "pyyaml>=6.0"]
+
+[project.scripts]
+task-viewer = "task_viewer.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "pytest-asyncio>=0.24"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/task_viewer"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
