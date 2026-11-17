@@ -9,9 +9,12 @@ from textual.app import App
 from ..loader import Backlog, BacklogNotFound, load_backlog, snapshot
 from ..model import Task
 from ..recent import RecentDirs, default_recent_file
+from .alert import AlertScreen
 from .board import BoardScreen
 from .confirm import ConfirmQuitScreen
 from .detail import TaskDetailScreen
+from .help import HelpScreen
+from .opendir import OpenDirScreen
 
 
 class TaskViewerApp(App):
@@ -40,16 +43,31 @@ class TaskViewerApp(App):
 
     async def on_mount(self) -> None:
         self.theme = "dracula"
-        if self.start is not None:
-            await self.open_path(self.start)
+        await self._open_start()
         if self.poll_interval > 0:
             self.set_interval(self.poll_interval, self.check_reload)
 
+    async def _open_start(self) -> None:
+        """Abre o caminho inicial; sem ele, tenta os recentes; senão, o seletor com o alerta."""
+        if self.start is None:
+            return
+        if await self.open_path(self.start, alert=False):
+            return
+        if not self.explicit:
+            for candidate in self.recent.items:
+                if await self.open_path(candidate, alert=False):
+                    return
+        self.action_open_dir()
+        self.alert_not_found(self.start)
+
     # ---- backlog ---------------------------------------------------------------
-    async def open_path(self, path: Path) -> bool:
+    async def open_path(self, path: Path, alert: bool = True) -> bool:
+        """Carrega o backlog de `path` (pasta backlog/ ou do projeto). Falhou → alerta."""
         try:
             backlog = load_backlog(Path(path))
         except BacklogNotFound:
+            if alert:
+                self.alert_not_found(path)
             return False
         await self._set_backlog(backlog, keep_selection=False)
         self.recent.add(backlog.dir)
@@ -81,7 +99,22 @@ class TaskViewerApp(App):
         if self.backlog is not None and snapshot(self.backlog.dir) != self._snapshot:
             await self.reload(quiet=True)
 
+    def alert_not_found(self, path: Path) -> None:
+        self.push_screen(
+            AlertScreen(
+                f"Nenhuma estrutura de backlog e tasks foi encontrada em {Path(path).expanduser()}",
+                title="⚠  Backlog não encontrado",
+            )
+        )
+
     # ---- ações -----------------------------------------------------------------
+    def action_open_dir(self) -> None:
+        current = self.backlog.dir if self.backlog else None
+        self.push_screen(OpenDirScreen(current, self.recent.items))
+
+    def action_help(self) -> None:
+        self.push_screen(HelpScreen())
+
     async def action_reload(self) -> None:
         await self.reload()
 

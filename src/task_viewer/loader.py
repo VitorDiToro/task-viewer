@@ -76,7 +76,26 @@ def load_backlog(path: Path) -> Backlog:
             tasks.append(parse_task(file))
         except ParseError as exc:
             warnings.append(str(exc))
-    return Backlog(directory, tuple(tasks), tuple(warnings))
+    return Backlog(directory, tuple(_dedupe(tasks, warnings)), tuple(warnings))
+
+
+def _mtime(task: Task) -> float:
+    try:
+        return task.path.stat().st_mtime
+    except OSError:
+        return float("inf")
+
+
+def _dedupe(tasks: list[Task], warnings: list[str]) -> list[Task]:
+    """Ids repetidos: fica o arquivo mais antigo; os outros viram aviso."""
+    kept: dict[str, Task] = {}
+    for task in sorted(tasks, key=lambda t: (_mtime(t), t.path.name)):
+        key = task.id.casefold()
+        if key in kept:
+            warnings.append(f"{task.path.name}: id duplicado {task.id} (já usado por {kept[key].path.name})")
+        else:
+            kept[key] = task
+    return [t for t in tasks if kept.get(t.id.casefold()) is t]
 
 
 def snapshot(directory: Path) -> dict[str, float]:

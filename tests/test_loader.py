@@ -78,3 +78,11 @@ def test_snapshot_changes_on_touch(project):
 
 def test_snapshot_of_missing_dir_is_empty(tmp_path):
     assert snapshot(tmp_path / "x") == {}
+
+
+def test_duplicate_ids_keep_first_and_warn(project):
+    d = project / "backlog"
+    (d / "task-1-copia.md").write_text("---\nid: task-1\ntitle: Cópia\n---\n")
+    b = load_backlog(project)
+    assert [t.title for t in b.tasks if t.id == "task-1"] == ["Fase 1: núcleo e CLI"]
+    assert any("task-1-copia.md" in w and "duplicado" in w for w in b.warnings)
