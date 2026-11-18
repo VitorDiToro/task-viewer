@@ -75,10 +75,13 @@ class BoardModel:
 
     def _rebuild(self, keep_id: str | None) -> None:
         old_col, old_row = self.col, self.row
-        ordered = sort_tasks((t for t in self._tasks if self._matches(t)), self.key, self.reverse)
+        ordered = sort_tasks(self._tasks, self.key, self.reverse)
+        self.all_columns: dict[Column, list[Task]] = {c: [] for c in COLUMNS}
         self.columns = {c: [] for c in COLUMNS}
         for task in ordered:
-            self.columns[task.column].append(task)
+            self.all_columns[task.column].append(task)
+            if self._matches(task):
+                self.columns[task.column].append(task)
         if keep_id and self.select_id(keep_id):
             return
         cards = self.columns[old_col]

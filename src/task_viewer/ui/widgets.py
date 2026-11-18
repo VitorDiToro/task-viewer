@@ -16,8 +16,12 @@ _SAFE = re.compile(r"[^A-Za-z0-9_-]")
 
 
 def safe_id(raw: str) -> str:
-    """Converte um id de task num id de widget válido."""
-    return _SAFE.sub("_", raw)
+    """Converte um id de task num id de widget válido e único (injetivo).
+
+    '_' e os caracteres fora de [A-Za-z0-9-] viram `_<hex>_`, então dois ids
+    diferentes nunca colidem.
+    """
+    return "".join(c if c.isascii() and (c.isalnum() or c == "-") else f"_{ord(c):x}_" for c in raw)
 
 
 def progress_bar(done: int, total: int, width: int = 8) -> str:
@@ -85,6 +89,14 @@ class TaskCard(Static):
             classes.append("selected")
         super().__init__(card_text(task), id=f"card-{safe_id(task.id)}", classes=" ".join(classes))
         self.item = task
+
+    def set_task(self, task: Task) -> None:
+        """Atualiza o cartão no lugar (recarga), sem remontar o widget."""
+        self.item = task
+        self.set_class(task.status is Status.DONE, "done")
+        self.set_class(task.status is Status.REFUSED, "refused")
+        self.set_class(task.status is Status.UNKNOWN, "unknown")
+        self.update(card_text(task))
 
     def on_click(self) -> None:
         self.post_message(self.Clicked(self.item))

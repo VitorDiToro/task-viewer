@@ -86,3 +86,8 @@ def test_duplicate_ids_keep_first_and_warn(project):
     b = load_backlog(project)
     assert [t.title for t in b.tasks if t.id == "task-1"] == ["Fase 1: núcleo e CLI"]
     assert any("task-1-copia.md" in w and "duplicado" in w for w in b.warnings)
+
+
+def test_project_backlog_wins_over_root_docs_with_id(project):
+    (project / "doc.md").write_text("---\nid: intro\ntitle: Docs\n---\n")
+    assert resolve_backlog_dir(project) == project / "backlog"

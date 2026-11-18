@@ -42,7 +42,8 @@ def _task_files(directory: Path) -> list[Path]:
 
 def _looks_like_task(path: Path) -> bool:
     try:
-        head = path.read_text(encoding="utf-8", errors="replace")[:4096]
+        with path.open("rb") as fh:
+            head = fh.read(4096).decode("utf-8", errors="replace")
     except OSError:
         return False
     head = head.lstrip("﻿").replace("\r\n", "\n")
@@ -60,7 +61,7 @@ def has_tasks(directory: Path) -> bool:
 
 def resolve_backlog_dir(path: Path) -> Path:
     path = Path(path).expanduser()
-    for candidate in (path, path / "backlog"):
+    for candidate in (path / "backlog", path):
         if has_tasks(candidate):
             return candidate.resolve() if not candidate.is_absolute() else candidate
     raise BacklogNotFound(path)

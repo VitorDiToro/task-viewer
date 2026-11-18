@@ -58,8 +58,19 @@ class LinkChip(Static):
         self.index = index
         self.linked = linked
 
+    def set_chosen(self, chosen: bool) -> None:
+        if chosen != self.has_class("chosen"):
+            self.set_class(chosen, "chosen")
+            self.update(self._label(self.target, self.linked, chosen))
+
     @staticmethod
-    def _label(target: str, linked: Task | None) -> Text:
+    def _label(target: str, linked: Task | None, chosen: bool = False) -> Text:
+        if chosen:
+            if linked is None:
+                return Text.assemble(("? ", "bold"), (target, "bold"), ("  não encontrada", ""))
+            glyph, _ = P.STATUS_GLYPH[linked.status]
+            title = linked.title if len(linked.title) <= 60 else linked.title[:59] + "…"
+            return Text.assemble((f"{glyph} ", ""), (target, "bold"), ("  " + title, ""))
         if linked is None:
             return Text.assemble(("? ", f"bold {P.RED}"), (target, f"bold {P.RED}"), ("  não encontrada", P.COMMENT))
         glyph, color = P.STATUS_GLYPH[linked.status]
@@ -220,14 +231,14 @@ class TaskDetailScreen(ModalScreen):
         for widget in self.query(".field"):
             widget.remove_class("focused")
         for chip in self.query(LinkChip):
-            chip.remove_class("chosen")
+            chip.set_chosen(False)
         if not self.ring.highlighted:
             return
         current = self._field_widget(self.ring.current)
         current.add_class("focused")
         if self.ring.current in LINK_FIELDS:
             for chip in current.query(LinkChip):
-                chip.set_class(chip.index == self.ring.link_index, "chosen")
+                chip.set_chosen(chip.index == self.ring.link_index)
         if scroll:
             body = self.query_one("#detail-body", VerticalScroll)
             if self.ring.current is FieldId.ID or self.ring.current in LINK_FIELDS:

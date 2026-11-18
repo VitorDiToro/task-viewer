@@ -127,3 +127,78 @@ async def test_warning_notification_for_broken_files(make_app, fixture_backlog):
     async with app.run_test(size=SIZE) as pilot:
         await pilot.pause()
         assert any("task-6-quebrada.md" in n.message for n in app._notifications)
+
+
+async def test_ids_that_sanitize_alike_do_not_crash(make_app, tmp_path):
+    from task_viewer.ui.widgets import safe_id
+
+    assert len({safe_id(x) for x in ["tarefa-ç", "tarefa-é", "task-1.1", "task-1_1", "task-1_2e_1"]}) == 5
+    d = tmp_path / "backlog"
+    d.mkdir()
+    (d / "a.md").write_text("---\nid: tarefa-ç\n---\n")
+    (d / "b.md").write_text("---\nid: tarefa-é\n---\n")
+    app = make_app(d)
+    async with app.run_test(size=SIZE) as pilot:
+        await pilot.pause()
+        assert set(app.board.cards) == {"tarefa-ç", "tarefa-é"}
+
+
+async def test_vanished_backlog_reports_once(make_app, project):
+    import shutil
+
+    app = make_app(project)
+    async with app.run_test(size=SIZE) as pilot:
+        await pilot.pause()
+        shutil.rmtree(project / "backlog")
+        for _ in range(3):
+            await app.check_reload()
+        await pilot.pause()
+        errors = [n for n in app._notifications if n.severity == "error"]
+        assert len(errors) == 1
+
+
+async def test_filter_and_reload_reuse_card_widgets(make_app, project):
+    import os
+    import time
+
+    app = make_app(project)
+    async with app.run_test(size=SIZE) as pilot:
+        await pilot.pause()
+        board = app.board
+        before = dict(board.cards)
+        await pilot.press("slash", *"gui")
+        await pilot.press("escape")
+        await pilot.pause()
+        assert all(board.cards[k] is v for k, v in before.items())
+        f = project / "backlog" / "task-10-arvore.md"
+        f.write_text(f.read_text().replace("Árvore", "Floresta"))
+        t = time.time() + 10
+        os.utime(f, (t, t))
+        await app.check_reload()
+        await pilot.pause()
+        assert board.cards["task-2"] is before["task-2"]
+        assert "Floresta" in text_of(board.cards["task-10"])
+
+
+async def test_filtered_out_cards_are_hidden(make_app, project):
+    app = make_app(project)
+    async with app.run_test(size=SIZE) as pilot:
+        await pilot.pause()
+        await pilot.press("slash", *"gui", "enter")
+        await pilot.pause()
+        board = app.board
+        visible = [k for k, c in board.cards.items() if c.display]
+        assert visible == ["task-3"]
+        assert text_of(board.query_one("#title-todo")) == "To Do (1)"
+
+
+async def test_filter_is_debounced_on_large_backlogs(make_app, project):
+    app = make_app(project)
+    async with app.run_test(size=SIZE) as pilot:
+        await pilot.pause()
+        board = app.board
+        board.DEBOUNCE_OVER = 0  # trata o backlog como grande
+        await pilot.press("slash", *"gui")
+        assert board.model.visible == 6
+        await pilot.pause(0.4)
+        assert board.model.visible == 1

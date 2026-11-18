@@ -233,3 +233,13 @@ async def test_open_detail_survives_task_removal(make_app, project):
         assert app.screen is screen
         assert screen.item.title == "Fase 2: GUI"
         assert any("removida" in n.message for n in app._notifications)
+
+
+def test_chosen_chip_label_has_no_inline_colors(fixture_backlog):
+    from task_viewer.parser import parse_task
+    from task_viewer.ui.detail import LinkChip
+
+    t = parse_task(fixture_backlog / "task-1-fase-1-nucleo.md")
+    for linked in (t, None):
+        label = LinkChip._label("task-1", linked, chosen=True)
+        assert all(s.style.color is None for s in label.spans if hasattr(s.style, "color")), label.spans

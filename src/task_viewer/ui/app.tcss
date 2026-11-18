@@ -315,3 +315,6 @@ Footer {
     margin-top: 1;
     text-align: center;
 }
+.chip {
+    width: 1fr;
+}

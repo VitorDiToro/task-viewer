@@ -93,6 +93,7 @@ class TaskViewerApp(App):
         try:
             backlog = load_backlog(self.backlog.dir)
         except BacklogNotFound:
+            self._snapshot = snapshot(self.backlog.dir)  # avisa uma vez só
             self.notify("O backlog não tem mais tasks legíveis.", severity="error")
             return
         await self._set_backlog(backlog, keep_selection=True)
