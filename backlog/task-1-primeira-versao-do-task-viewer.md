@@ -1,7 +1,7 @@
 ---
 id: task-1
 title: Primeira versão do Task Viewer
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-11-17 20:39'
 labels: [tui]
@@ -19,14 +19,14 @@ Why: as tasks da skill `managing-backlog-tasks` ficam em arquivos `.md` soltos; 
 
 ## Acceptance Criteria
 
-- [ ] #1 Escolher o diretório pela interface, aceitando a pasta `backlog/` ou a do projeto; alerta quando nenhuma estrutura é encontrada
-- [ ] #2 Quadro To Do / In Progress / Done, com Refused em Done e mais destacada que Done
-- [ ] #3 Ordenação por nome e por prioridade
-- [ ] #4 Navegação por teclado e mouse; Enter/clique abre os detalhes
-- [ ] #5 Detalhes com cabeçalho Id, Title, Status, Child of, Dependencies, Related to; ↑↓ rolam; TAB/Shift+TAB circulares com destaque
-- [ ] #6 ←→ nos vínculos e abertura em pilha; q/Esc fecham a janela do topo
-- [ ] #7 Pop-up de saída com Sim/Não clicáveis e as teclas s, y, n, Esc
-- [ ] #8 Tema Dracula; testes automatizados cobrindo a lógica e a interação
+- [x] #1 Escolher o diretório pela interface, aceitando a pasta `backlog/` ou a do projeto; alerta quando nenhuma estrutura é encontrada
+- [x] #2 Quadro To Do / In Progress / Done, com Refused em Done e mais destacada que Done
+- [x] #3 Ordenação por nome e por prioridade
+- [x] #4 Navegação por teclado e mouse; Enter/clique abre os detalhes
+- [x] #5 Detalhes com cabeçalho Id, Title, Status, Child of, Dependencies, Related to; ↑↓ rolam; TAB/Shift+TAB circulares com destaque
+- [x] #6 ←→ nos vínculos e abertura em pilha; q/Esc fecham a janela do topo
+- [x] #7 Pop-up de saída com Sim/Não clicáveis e as teclas s, y, n, Esc
+- [x] #8 Tema Dracula; testes automatizados cobrindo a lógica e a interação
 
 ## Implementation Steps
 

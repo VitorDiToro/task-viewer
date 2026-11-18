@@ -1,0 +1,320 @@
+/* Task Viewer — tema Dracula */
+
+Screen {
+    background: #282a36;
+    color: #f8f8f2;
+}
+
+ModalScreen {
+    background: #191a21 60%;
+    align: center middle;
+}
+
+/* ---------- quadro ---------- */
+
+#topbar {
+    height: 1;
+    background: #21222c;
+    color: #f8f8f2;
+}
+
+#filter {
+    display: none;
+    height: 3;
+    margin: 0 1;
+    border: round #f1fa8c;
+    background: #282a36;
+}
+#filter.visible {
+    display: block;
+}
+
+#columns {
+    height: 1fr;
+    padding: 0 0 0 0;
+}
+
+.column {
+    width: 1fr;
+    height: 1fr;
+    margin: 0 0 0 0;
+    border: round #44475a;
+    padding: 0 0;
+}
+.column.active {
+    border: round #bd93f9;
+}
+
+.column-title {
+    height: 1;
+    padding: 0 1;
+    text-align: center;
+    background: #21222c;
+}
+
+CardList {
+    height: 1fr;
+    scrollbar-size-vertical: 1;
+    scrollbar-color: #44475a;
+    scrollbar-color-hover: #6272a4;
+    scrollbar-color-active: #bd93f9;
+    scrollbar-background: #282a36;
+}
+
+.card {
+    height: auto;
+    margin: 1 1 0 1;
+    padding: 0 1;
+    background: #2f3241;
+    border-left: outer #44475a;
+}
+.card:hover {
+    background: #383a4a;
+}
+.card.done {
+    background: #262833;
+    border-left: outer #3b3f51;
+}
+.card.refused {
+    background: #33252b;
+    border-left: outer #ff5555;
+}
+.card.unknown {
+    border-left: outer #f1fa8c;
+}
+.card.selected {
+    background: #44475a;
+    border-left: outer #bd93f9;
+    outline-left: none;
+}
+.card.selected.refused {
+    background: #4a3038;
+    border-left: outer #ff79c6;
+}
+
+Footer {
+    background: #21222c;
+}
+
+/* ---------- pop-ups ---------- */
+
+.dialog {
+    background: #282a36;
+    border: round #bd93f9;
+    padding: 1 2;
+}
+
+#quit-dialog {
+    width: 46;
+    height: auto;
+    border: round #ff79c6;
+}
+#quit-question {
+    width: 100%;
+    text-align: center;
+    text-style: bold;
+    color: #f8f8f2;
+    margin-bottom: 1;
+}
+#quit-buttons {
+    width: 100%;
+    height: auto;
+    align: center middle;
+}
+#quit-buttons Button {
+    margin: 0 2;
+    min-width: 10;
+}
+#quit-hint {
+    width: 100%;
+    text-align: center;
+    color: #6272a4;
+    margin-top: 1;
+}
+
+/* ---------- detalhes ---------- */
+
+#detail-dialog {
+    width: 90%;
+    height: 92%;
+    padding: 0 1;
+    border: round #bd93f9;
+    border-title-color: #ff79c6;
+    border-title-style: bold;
+    border-subtitle-color: #6272a4;
+}
+
+#detail-body {
+    height: 1fr;
+    scrollbar-size-vertical: 1;
+    scrollbar-color: #44475a;
+    scrollbar-color-hover: #6272a4;
+    scrollbar-color-active: #bd93f9;
+    scrollbar-background: #282a36;
+}
+
+#detail-hint {
+    height: 1;
+    text-align: center;
+}
+
+.header-row {
+    height: auto;
+    padding: 0 1;
+}
+.header-label {
+    width: 15;
+    color: #bd93f9;
+    text-style: bold;
+}
+.header-value {
+    width: 1fr;
+}
+.chips {
+    width: 1fr;
+    height: auto;
+}
+.chip {
+    width: auto;
+    padding: 0 1;
+    background: #343746;
+}
+.chip:hover {
+    background: #6272a4;
+}
+.chip.chosen {
+    background: #bd93f9;
+    color: #282a36;
+    text-style: bold;
+}
+.chip.missing {
+    background: #3a2a30;
+}
+
+#meta {
+    margin: 1 1 0 1;
+    padding: 0 0 1 0;
+    border-bottom: solid #44475a;
+}
+
+.section {
+    height: auto;
+    padding: 0 1;
+    margin-top: 1;
+}
+.section-title {
+    color: #50fa7b;
+    text-style: bold;
+}
+.section.refusal .section-title {
+    color: #ff5555;
+}
+.section-body {
+    margin: 0 0 0 2;
+    background: transparent;
+}
+.section-body.empty {
+    color: #6272a4;
+    text-style: italic;
+}
+
+.field.focused {
+    background: #44475a;
+    outline-left: outer #ff79c6;
+}
+.field.focused .header-label, .field.focused .section-title {
+    color: #ff79c6;
+}
+.chip.missing.chosen {
+    background: #ff5555;
+    color: #282a36;
+}
+
+/* ---------- alerta, ajuda, seletor ---------- */
+
+#alert-dialog {
+    width: 64;
+    height: auto;
+    border: round #ffb86c;
+}
+#alert-title {
+    color: #ffb86c;
+    text-style: bold;
+    margin-bottom: 1;
+}
+#alert-message {
+    color: #f8f8f2;
+}
+#alert-buttons {
+    height: auto;
+    align: center middle;
+    margin-top: 1;
+}
+
+#help-dialog {
+    width: 80;
+    height: 80%;
+    border: round #50fa7b;
+    border-title-color: #50fa7b;
+    border-title-style: bold;
+}
+#help-body {
+    height: 1fr;
+}
+#help-hint {
+    height: 1;
+    text-align: center;
+}
+
+#open-dialog {
+    width: 90%;
+    height: 85%;
+    border-title-color: #bd93f9;
+    border-title-style: bold;
+}
+#open-intro {
+    margin-bottom: 1;
+}
+#path {
+    border: round #bd93f9;
+    background: #21222c;
+}
+#path:focus {
+    border: round #ff79c6;
+}
+#path-status {
+    height: 1;
+    padding: 0 1;
+    margin-bottom: 1;
+}
+#open-panes {
+    height: 1fr;
+}
+#recent-pane {
+    width: 2fr;
+    margin-right: 1;
+}
+#tree-pane {
+    width: 3fr;
+}
+.pane-title {
+    color: #8be9fd;
+    text-style: bold;
+    height: 1;
+}
+#recent, #tree {
+    height: 1fr;
+    border: round #44475a;
+    background: #21222c;
+}
+#recent:focus, #tree:focus {
+    border: round #ff79c6;
+}
+#open-hint {
+    height: 1;
+    margin-top: 1;
+    text-align: center;
+}
+.chip {
+    width: 1fr;
+}
