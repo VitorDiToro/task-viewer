@@ -211,7 +211,7 @@ async def test_open_detail_refreshes_on_reload_and_keeps_focus(make_app, project
         screen = await open_task3(pilot, app)
         await pilot.press("tab", "tab", "right")  # Dependencies, task-99
         f = project / "backlog" / "task-3-fase-2-gui.md"
-        f.write_text(f.read_text().replace("title: 'Fase 2: GUI'", "title: 'Fase 2: GUI nova'"))
+        f.write_text(f.read_text(encoding="utf-8").replace("title: 'Fase 2: GUI'", "title: 'Fase 2: GUI nova'"), encoding="utf-8")
         t = time.time() + 10
         os.utime(f, (t, t))
         await app.check_reload()

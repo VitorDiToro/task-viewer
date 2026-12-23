@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from task_viewer.model import Column
 from task_viewer.sorting import SortKey
 from task_viewer.ui.board import BoardScreen
@@ -90,7 +92,7 @@ async def test_topbar_shows_path_and_count(make_app, project):
     async with app.run_test(size=SIZE) as pilot:
         await pilot.pause()
         top = text_of(app.screen.query_one("#topbar"))
-        assert "proj/backlog" in top
+        assert str(Path("proj", "backlog")) in top
         assert "6 tasks" in top
 
 
@@ -135,8 +137,8 @@ async def test_ids_that_sanitize_alike_do_not_crash(make_app, tmp_path):
     assert len({safe_id(x) for x in ["tarefa-ç", "tarefa-é", "task-1.1", "task-1_1", "task-1_2e_1"]}) == 5
     d = tmp_path / "backlog"
     d.mkdir()
-    (d / "a.md").write_text("---\nid: tarefa-ç\n---\n")
-    (d / "b.md").write_text("---\nid: tarefa-é\n---\n")
+    (d / "a.md").write_text("---\nid: tarefa-ç\n---\n", encoding="utf-8")
+    (d / "b.md").write_text("---\nid: tarefa-é\n---\n", encoding="utf-8")
     app = make_app(d)
     async with app.run_test(size=SIZE) as pilot:
         await pilot.pause()
@@ -171,7 +173,7 @@ async def test_filter_and_reload_reuse_card_widgets(make_app, project):
         await pilot.pause()
         assert all(board.cards[k] is v for k, v in before.items())
         f = project / "backlog" / "task-10-arvore.md"
-        f.write_text(f.read_text().replace("Árvore", "Floresta"))
+        f.write_text(f.read_text(encoding="utf-8").replace("Árvore", "Floresta"), encoding="utf-8")
         t = time.time() + 10
         os.utime(f, (t, t))
         await app.check_reload()

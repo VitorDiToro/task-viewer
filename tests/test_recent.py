@@ -23,15 +23,15 @@ def test_max_entries(tmp_path):
 
 def test_corrupt_file_is_ignored(tmp_path):
     f = tmp_path / "r.json"
-    f.write_text("{não é json")
+    f.write_text("{não é json", encoding="utf-8")
     assert RecentDirs(f).items == []
-    f.write_text(json.dumps({"x": 1}))
+    f.write_text(json.dumps({"x": 1}), encoding="utf-8")
     assert RecentDirs(f).items == []
 
 
 def test_unwritable_location_is_ignored(tmp_path):
     blocker = tmp_path / "arquivo"
-    blocker.write_text("x")
+    blocker.write_text("x", encoding="utf-8")
     r = RecentDirs(blocker / "sub" / "r.json")
     r.add(tmp_path)
     assert r.items == [tmp_path]
