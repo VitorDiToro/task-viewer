@@ -6,7 +6,7 @@ from task_viewer import cli, i18n
 from task_viewer.ui.board import BoardScreen
 from task_viewer.ui.confirm import ConfirmQuitScreen
 
-from .conftest import SIZE, text_of
+from .conftest import SIZE, text_of, wait_for
 
 EXPECTED = {
     "en": {
@@ -62,6 +62,7 @@ async def test_screens_follow_the_language(make_app, project, language):
     app = make_app(project)
     async with app.run_test(size=SIZE) as pilot:
         await pilot.pause()
+        await wait_for(pilot, lambda: app.screen.query("FooterKey"))
         footer = [key.description for key in app.screen.query("FooterKey")]
         assert footer == expected["footer"]
         top = text_of(app.screen.query_one("#topbar"))
