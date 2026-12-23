@@ -7,6 +7,7 @@ from pathlib import Path
 
 import yaml
 
+from .i18n import _
 from .model import Priority, Section, Status, Task
 
 _HEADING = re.compile(r"^##[ \t]+(.+?)[ \t]*#*[ \t]*$", re.MULTILINE)
@@ -22,11 +23,11 @@ class ParseError(Exception):
 def _split_frontmatter(text: str, path: Path) -> tuple[str, str]:
     lines = text.split("\n")
     if not lines or lines[0].strip() != "---":
-        raise ParseError(path, "sem frontmatter YAML (---)")
+        raise ParseError(path, _("no YAML frontmatter (---)"))
     for i in range(1, len(lines)):
         if lines[i].strip() in ("---", "..."):
             return "\n".join(lines[1:i]), "\n".join(lines[i + 1 :])
-    raise ParseError(path, "frontmatter sem o --- de fechamento")
+    raise ParseError(path, _("frontmatter without the closing ---"))
 
 
 def _text(value: object) -> str:
@@ -58,13 +59,13 @@ def parse_task_text(text: str, path: Path) -> Task:
     try:
         meta = yaml.safe_load(front) if front.strip() else {}
     except yaml.YAMLError as exc:
-        first = str(exc).splitlines()[0] if str(exc) else "erro"
-        raise ParseError(path, f"YAML inválido ({first})") from exc
+        first = str(exc).splitlines()[0] if str(exc) else "?"
+        raise ParseError(path, _("invalid YAML ({error})").format(error=first)) from exc
     if not isinstance(meta, dict):
-        raise ParseError(path, "frontmatter não é um mapa chave: valor")
+        raise ParseError(path, _("frontmatter is not a key: value map"))
     task_id = _text(meta.get("id"))
     if not task_id:
-        raise ParseError(path, "campo 'id' ausente")
+        raise ParseError(path, _("missing 'id' field"))
     raw_status = _text(meta.get("status")) or "To Do"
     raw_priority = _text(meta.get("priority")) or "medium"
     return Task(
@@ -91,5 +92,5 @@ def parse_task(path: Path) -> Task:
     try:
         text = path.read_text(encoding="utf-8")
     except (OSError, UnicodeDecodeError) as exc:
-        raise ParseError(path, f"não foi possível ler ({exc})") from exc
+        raise ParseError(path, _("could not be read ({error})").format(error=exc)) from exc
     return parse_task_text(text, path)

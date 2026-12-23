@@ -6,6 +6,7 @@ from pathlib import Path
 
 from textual.app import App
 
+from ..i18n import _, ngettext
 from ..loader import Backlog, BacklogNotFound, load_backlog, snapshot
 from ..model import Task
 from ..recent import RecentDirs, default_recent_file
@@ -84,8 +85,9 @@ class TaskViewerApp(App):
                     await screen.update_from(backlog)
         if backlog.warnings and (changed_dir or not keep_selection):
             lines = "\n".join(backlog.warnings[:5])
-            more = f"\n… e mais {len(backlog.warnings) - 5}" if len(backlog.warnings) > 5 else ""
-            self.notify(lines + more, title="Arquivos ignorados", severity="warning", timeout=8)
+            if len(backlog.warnings) > 5:
+                lines += "\n" + _("… and {n} more").format(n=len(backlog.warnings) - 5)
+            self.notify(lines, title=_("Skipped files"), severity="warning", timeout=8)
 
     async def reload(self, quiet: bool = False) -> None:
         if self.backlog is None:
@@ -94,11 +96,13 @@ class TaskViewerApp(App):
             backlog = load_backlog(self.backlog.dir)
         except BacklogNotFound:
             self._snapshot = snapshot(self.backlog.dir)  # avisa uma vez só
-            self.notify("O backlog não tem mais tasks legíveis.", severity="error")
+            self.notify(_("The backlog no longer has readable tasks."), severity="error")
             return
         await self._set_backlog(backlog, keep_selection=True)
         if not quiet:
-            self.notify(f"{len(backlog.tasks)} tasks recarregadas.", timeout=2)
+            n = len(backlog.tasks)
+            message = ngettext("{n} task reloaded.", "{n} tasks reloaded.", n)
+            self.notify(message.format(n=n), timeout=2)
 
     async def check_reload(self) -> None:
         if self.backlog is not None and snapshot(self.backlog.dir) != self._snapshot:
@@ -107,8 +111,10 @@ class TaskViewerApp(App):
     def alert_not_found(self, path: Path) -> None:
         self.push_screen(
             AlertScreen(
-                f"Nenhuma estrutura de backlog e tasks foi encontrada em {Path(path).expanduser()}",
-                title="⚠  Backlog não encontrado",
+                _("No backlog structure with tasks was found in {path}").format(
+                    path=Path(path).expanduser()
+                ),
+                title=_("⚠  Backlog not found"),
             )
         )
 

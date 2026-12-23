@@ -48,4 +48,4 @@ def test_sortkey_cycle_and_labels():
     assert SortKey.PRIORITY.next() is SortKey.NAME
     assert SortKey.NAME.next() is SortKey.ID
     assert SortKey.ID.next() is SortKey.PRIORITY
-    assert [k.label for k in SortKey] == ["prioridade", "nome", "id"]
+    assert [k.label for k in SortKey] == ["priority", "name", "id"]

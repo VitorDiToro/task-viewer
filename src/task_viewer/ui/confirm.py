@@ -12,6 +12,8 @@ from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Button, Static
 
+from ..i18n import _
+
 
 def hotkey_label(label: str) -> Text:
     """Rótulo com a primeira letra sublinhada (indica o atalho de teclado)."""
@@ -20,19 +22,19 @@ def hotkey_label(label: str) -> Text:
 
 class ConfirmQuitScreen(ModalScreen[bool]):
     BINDINGS: ClassVar[list[BindingType]] = [
-        Binding("s,y", "answer(True)", "Sim", show=False),
-        Binding("n,escape", "answer(False)", "Não", show=False),
+        Binding("s,y", "answer(True)", "Yes", show=False),
+        Binding("n,escape", "answer(False)", "No", show=False),
         Binding("left,h", "app.focus_previous", show=False),
         Binding("right,l", "app.focus_next", show=False),
     ]
 
     def compose(self) -> ComposeResult:
         with Vertical(id="quit-dialog", classes="dialog"):
-            yield Static("Deseja realmente sair?", id="quit-question")
+            yield Static(_("Do you really want to quit?"), id="quit-question")
             with Horizontal(id="quit-buttons"):
-                yield Button(hotkey_label("Sim"), id="yes", variant="error")
-                yield Button(hotkey_label("Não"), id="no", variant="primary")
-            yield Static("s / y = sim     n / Esc = não", id="quit-hint")
+                yield Button(hotkey_label(_("Yes")), id="yes", variant="error")
+                yield Button(hotkey_label(_("No")), id="no", variant="primary")
+            yield Static(_("s / y = yes     n / Esc = no"), id="quit-hint")
 
     def on_mount(self) -> None:
         self.query_one("#no", Button).focus()

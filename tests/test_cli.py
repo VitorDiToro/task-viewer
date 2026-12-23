@@ -41,3 +41,10 @@ def test_defaults_to_cwd(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     cli.main([])
     assert seen == {"start": Path.cwd(), "explicit": False}
+
+
+def test_help_is_in_english_by_default(capsys):
+    with pytest.raises(SystemExit):
+        cli.main(["--help"])
+    out = capsys.readouterr().out
+    assert "TUI viewer for backlogs" in out and "[path]" in out

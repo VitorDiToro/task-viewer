@@ -6,6 +6,7 @@ import os
 from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
+from string import Formatter
 from typing import ClassVar
 
 from rich.text import Text
@@ -18,6 +19,7 @@ from textual.suggester import Suggester
 from textual.widgets import DirectoryTree, Input, OptionList, Static
 from textual.widgets.option_list import Option
 
+from ..i18n import _
 from ..loader import BacklogNotFound, has_tasks, resolve_backlog_dir
 from . import palette as P
 from .board import pretty_path
@@ -57,7 +59,7 @@ def _backlog_kind(path: str) -> str:
         if has_tasks(p):
             return "backlog"
         if has_tasks(p / "backlog"):
-            return "projeto"
+            return "project"
     except OSError:
         pass
     return ""
@@ -69,7 +71,17 @@ def decorate_label(label: Text, path: Path) -> Text:
     if not kind:
         return label
     out = label.copy()
-    out.append("  ◆ backlog" if kind == "projeto" else "  ◆ tasks", style=f"bold {P.GREEN}")
+    out.append("  ◆ backlog" if kind == "project" else "  ◆ tasks", style=f"bold {P.GREEN}")
+    return out
+
+
+def highlight_fields(template: str, **fields: str) -> Text:
+    """Preenche os `{campos}` da frase traduzida, destacando-os."""
+    out = Text()
+    for literal, field, *_rest in Formatter().parse(template):
+        out.append(literal, style=P.FOREGROUND)
+        if field:
+            out.append(fields[field], style=f"bold {P.CYAN}")
     return out
 
 
@@ -77,7 +89,7 @@ class DirTree(DirectoryTree):
     """Árvore só com diretórios (sem os ocultos); 'o' abre o destacado."""
 
     BINDINGS: ClassVar[list[BindingType]] = [
-        Binding("o", "open_highlighted", "Abrir este", show=False)
+        Binding("o", "open_highlighted", "Open this one", show=False)
     ]
 
     def filter_paths(self, paths: Iterable[Path]) -> Iterable[Path]:
@@ -104,7 +116,7 @@ def _tree_root(current: Path | None) -> Path:
 
 class OpenDirScreen(ModalScreen[None]):
     AUTO_FOCUS = "#path"
-    BINDINGS: ClassVar[list[BindingType]] = [Binding("escape", "cancel", "Cancelar")]
+    BINDINGS: ClassVar[list[BindingType]] = [Binding("escape", "cancel", "Cancel")]
 
     def __init__(self, current: Path | None, recent: list[Path]) -> None:
         super().__init__()
@@ -117,35 +129,36 @@ class OpenDirScreen(ModalScreen[None]):
             start = str(self.current.parent if self.current.name == "backlog" else self.current)
         with Vertical(id="open-dialog", classes="dialog"):
             yield Static(
-                Text.assemble(
-                    ("Aponte para a pasta ", P.FOREGROUND),
-                    ("backlog/", f"bold {P.CYAN}"),
-                    (" ou para a pasta do ", P.FOREGROUND),
-                    ("projeto", f"bold {P.CYAN}"),
-                    (" que a contém.", P.FOREGROUND),
+                highlight_fields(
+                    _("Point to the {backlog} folder or to the {project} folder that contains it."),
+                    backlog="backlog/",
+                    project=_("project"),
                 ),
                 id="open-intro",
             )
             yield Input(
                 value=start,
-                placeholder="~/Projects/meu-projeto",
+                placeholder=_("~/Projects/my-project"),
                 suggester=PathSuggester(),
                 id="path",
             )
             yield Static(id="path-status")
             with Horizontal(id="open-panes"):
                 with Vertical(id="recent-pane"):
-                    yield Static("Recentes", classes="pane-title")
+                    yield Static(_("Recent"), classes="pane-title")
                     yield OptionList(
                         *[Option(pretty_path(p), id=str(p)) for p in self.recent],
                         id="recent",
                     )
                 with Vertical(id="tree-pane"):
-                    yield Static("Navegar", classes="pane-title")
+                    yield Static(_("Browse"), classes="pane-title")
                     yield DirTree(str(_tree_root(self.current)), id="tree")
             yield Static(
                 Text(
-                    "Enter abre · → completa o caminho · Tab alterna painéis · na árvore: Enter expande, o abre · Esc cancela",
+                    _(
+                        "Enter opens · → completes the path · Tab switches panes"
+                        " · in the tree: Enter expands, o opens · Esc cancels"
+                    ),
                     style=P.COMMENT,
                 ),
                 id="open-hint",
@@ -153,23 +166,23 @@ class OpenDirScreen(ModalScreen[None]):
 
     def on_mount(self) -> None:
         _backlog_kind.cache_clear()
-        self.query_one("#open-dialog").border_title = " Abrir backlog "
+        self.query_one("#open-dialog").border_title = " " + _("Open backlog") + " "
         self._validate(self.query_one("#path", Input).value)
 
     # ---- validação ao vivo -------------------------------------------------------
     def _validate(self, value: str) -> None:
         status = self.query_one("#path-status", Static)
         if not value.strip():
-            status.update(Text("digite um caminho", style=P.COMMENT))
+            status.update(Text(_("type a path"), style=P.COMMENT))
             return
         try:
             found = resolve_backlog_dir(Path(value.strip()))
         except (BacklogNotFound, OSError):
-            status.update(Text("✗ nenhum backlog aqui", style=P.RED))
+            status.update(Text(_("✗ no backlog here"), style=P.RED))
             return
         status.update(
             Text.assemble(
-                ("✓ backlog encontrado: ", P.GREEN), (pretty_path(found), f"bold {P.GREEN}")
+                (_("✓ backlog found:") + " ", P.GREEN), (pretty_path(found), f"bold {P.GREEN}")
             )
         )
 

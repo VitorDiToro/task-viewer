@@ -2,18 +2,20 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 from typing import ClassVar
 
 from rich.text import Text
 from textual import on
 from textual.app import ComposeResult
-from textual.binding import Binding, BindingType
+from textual.binding import ActiveBinding, Binding, BindingType
 from textual.containers import Horizontal
 from textual.screen import Screen
 from textual.widgets import Footer, Input, Static
 
 from ..board import BoardModel
+from ..i18n import N_, _, ngettext
 from ..loader import Backlog
 from ..model import Column
 from ..sorting import SortKey
@@ -39,16 +41,16 @@ class BoardScreen(Screen):
         Binding("pagedown", "move(0,5)", show=False),
         Binding("home,g", "home", show=False),
         Binding("end,G", "end", show=False),
-        Binding("enter", "open_selected", "Abrir"),
-        Binding("o,ctrl+o", "app.open_dir", "Diretório"),
-        Binding("s", "cycle_sort", "Ordenar"),
-        Binding("r", "reverse_sort", "Inverter"),
-        Binding("p", "sort('PRIORITY')", "Prioridade", show=False),
-        Binding("n", "sort('NAME')", "Nome", show=False),
-        Binding("slash", "filter", "Filtrar"),
-        Binding("f5,ctrl+r", "app.reload", "Recarregar"),
-        Binding("question_mark", "app.help", "Ajuda"),
-        Binding("q,escape", "app.confirm_quit", "Sair"),
+        Binding("enter", "open_selected", N_("Open")),
+        Binding("o,ctrl+o", "app.open_dir", N_("Directory")),
+        Binding("s", "cycle_sort", N_("Sort")),
+        Binding("r", "reverse_sort", N_("Reverse")),
+        Binding("p", "sort('PRIORITY')", "Priority", show=False),
+        Binding("n", "sort('NAME')", "Name", show=False),
+        Binding("slash", "filter", N_("Filter")),
+        Binding("f5,ctrl+r", "app.reload", N_("Reload")),
+        Binding("question_mark", "app.help", N_("Help")),
+        Binding("q,escape", "app.confirm_quit", N_("Quit")),
     ]
 
     def __init__(self) -> None:
@@ -58,10 +60,21 @@ class BoardScreen(Screen):
         self.cards: dict[str, TaskCard] = {}
         self._filter_timer = None
 
+    @property
+    def active_bindings(self) -> dict[str, ActiveBinding]:
+        """Atalhos com a descrição traduzida (é o que o rodapé mostra)."""
+        return {
+            key: active._replace(
+                binding=replace(active.binding, description=_(active.binding.description))
+            )
+            for key, active in super().active_bindings.items()
+        }
+
     def compose(self) -> ComposeResult:
         yield Static(id="topbar")
         yield Input(
-            placeholder="filtrar por id, título, label…  (Enter mantém, Esc limpa)", id="filter"
+            placeholder=_("filter by id, title, label…  (Enter keeps it, Esc clears it)"),
+            id="filter",
         )
         with Horizontal(id="columns"):
             for column in Column:
@@ -135,28 +148,27 @@ class BoardScreen(Screen):
         bar.append(" ◆ Task Viewer ", style=f"bold {P.BACKGROUND} on {P.PURPLE}")
         bar.append("  ")
         if self.backlog is None:
-            bar.append(
-                "nenhum backlog aberto — pressione o para escolher um diretório", style=P.COMMENT
-            )
+            bar.append(_("no backlog open — press o to choose a directory"), style=P.COMMENT)
         else:
             bar.append(pretty_path(self.backlog.dir), style=f"bold {P.CYAN}")
             bar.append("   │  ", style=P.COMMENT)
             total = self.model.total
             if self.model.filter_text.strip():
-                bar.append(f"{self.model.visible} de {total} tasks", style=P.FOREGROUND)
-                bar.append("  filtro: ", style=P.COMMENT)
+                count = ngettext("{n} of {total} task", "{n} of {total} tasks", total)
+                bar.append(count.format(n=self.model.visible, total=total), style=P.FOREGROUND)
+                bar.append("  " + _("filter:") + " ", style=P.COMMENT)
                 bar.append(self.model.filter_text, style=f"bold {P.YELLOW}")
             else:
-                bar.append(f"{total} tasks", style=P.FOREGROUND)
-            bar.append("  │  ordem: ", style=P.COMMENT)
+                bar.append(
+                    ngettext("{n} task", "{n} tasks", total).format(n=total), style=P.FOREGROUND
+                )
+            bar.append("  │  " + _("order:") + " ", style=P.COMMENT)
             arrow = "↓" if self.model.reverse else "↑"
             bar.append(f"{self.model.key.label} {arrow}", style=f"bold {P.GREEN}")
             if self.backlog.warnings:
                 n = len(self.backlog.warnings)
-                bar.append(
-                    f"  │  ⚠ {n} arquivo{'s' if n > 1 else ''} ignorado{'s' if n > 1 else ''}",
-                    style=P.ORANGE,
-                )
+                skipped = ngettext("{n} file skipped", "{n} files skipped", n).format(n=n)
+                bar.append("  │  ⚠ " + skipped, style=P.ORANGE)
         self.query_one("#topbar", Static).update(bar)
 
     def _apply_selection(self, previous_id: str | None) -> None:
