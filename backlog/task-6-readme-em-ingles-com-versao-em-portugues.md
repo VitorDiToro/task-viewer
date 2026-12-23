@@ -1,7 +1,7 @@
 ---
 id: task-6
 title: README em inglês com versão em português
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-23 13:54'
 labels: [docs]
@@ -21,9 +21,9 @@ outro arquivo.
 
 ## Acceptance Criteria
 
-- [ ] #1 O `README.md` está em inglês e cobre todo o conteúdo da versão em português
-- [ ] #2 A versão em português fica num arquivo próprio, sem perda de conteúdo
-- [ ] #3 Cada versão tem, no topo, um link para a outra
+- [x] #1 O `README.md` está em inglês e cobre todo o conteúdo da versão em português
+- [x] #2 A versão em português fica num arquivo próprio, sem perda de conteúdo
+- [x] #3 Cada versão tem, no topo, um link para a outra
 
 ## Implementation Steps
 

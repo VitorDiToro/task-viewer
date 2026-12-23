@@ -1,81 +1,83 @@
 # Task Viewer
 
+**English** | [Português (Brasil)](README.pt-BR.md)
+
 [![CI](https://github.com/VitorDiToro/task-viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/VitorDiToro/task-viewer/actions/workflows/ci.yml)
 
-Visualizador TUI (terminal) para backlogs no formato da skill **managing-backlog-tasks**: uma task por arquivo `backlog/task-N-<slug>.md`, com frontmatter YAML e as seções *Description*, *Acceptance Criteria* e *Implementation Steps*. Tema inspirado no [Dracula](https://draculatheme.com/).
+A TUI (terminal) viewer for backlogs in the **managing-backlog-tasks** skill format: one task per `backlog/task-N-<slug>.md` file, with YAML frontmatter and the *Description*, *Acceptance Criteria* and *Implementation Steps* sections. The theme is inspired by [Dracula](https://draculatheme.com/).
 
-O app só **lê**: nunca altera os arquivos do backlog.
+The app is **read-only**: it never changes the backlog files. Its interface is currently in Portuguese.
 
-## Instalação
-
-```bash
-uv tool install -e ~/Projects/Task_viewer   # instala o comando `task-viewer`
-```
-
-## Uso
+## Installation
 
 ```bash
-task-viewer                             # diretório atual (ou o último backlog aberto)
-task-viewer ~/Projects/KubaEq           # pasta do projeto…
-task-viewer ~/Projects/KubaEq/backlog   # …ou a própria pasta backlog/
+uv tool install -e ~/Projects/Task_viewer   # installs the `task-viewer` command
 ```
 
-Dentro do app, `o` troca de projeto sem fechar: digite o caminho (com `→` para completar), escolha um recente ou navegue pela árvore (pastas com backlog aparecem com `◆`). Se o diretório não tiver backlog nem tasks, um alerta avisa e o quadro atual continua aberto.
+## Usage
 
-## Quadro
+```bash
+task-viewer                             # current directory (or the last backlog opened)
+task-viewer ~/Projects/KubaEq           # project folder…
+task-viewer ~/Projects/KubaEq/backlog   # …or the backlog/ folder itself
+```
 
-Três colunas: **To Do**, **In Progress** e **Done**. Tasks *Refused* ficam em Done, em vermelho, mais destacadas que as Done (apagadas). Status desconhecidos (ex.: `Blocked`) vão para To Do com `⚠`. Cada cartão mostra id, prioridade, título, progresso dos critérios e labels.
+Inside the app, `o` switches projects without closing it: type the path (`→` completes it), pick a recent one or browse the tree (folders with a backlog are marked with `◆`). If the directory has no backlog or tasks, an alert tells you so and the current board stays open.
 
-| Tecla | Ação |
+## Board
+
+Three columns: **To Do**, **In Progress** and **Done**. *Refused* tasks go in Done, in red, and stand out more than the Done ones (which are dimmed). Unknown statuses (e.g. `Blocked`) go to To Do with a `⚠`. Each card shows the id, priority, title, acceptance criteria progress and labels.
+
+| Key | Action |
 |---|---|
-| `← → ↑ ↓` / `h l k j` | navegar (cada coluna lembra a posição) |
-| `Home` `End` `PgUp` `PgDn` | primeira, última, pular 5 |
-| `Enter` / clique | abrir a task |
-| `s` | alternar a ordem: prioridade → nome → id |
-| `p` / `n` | ordenar por prioridade / por nome |
-| `r` | inverter a ordem |
-| `/` | filtrar por id, título, label ou assignee (`Enter` mantém, `Esc` limpa) |
-| `o` / `Ctrl+O` | abrir outro diretório |
-| `F5` / `Ctrl+R` | recarregar (o app também recarrega sozinho quando um `.md` muda) |
-| `?` | ajuda |
-| `q` / `Esc` | sair — pede confirmação: `s`/`y` = Sim, `n`/`Esc` = Não (ou clique) |
+| `← → ↑ ↓` / `h l k j` | navigate (each column remembers its position) |
+| `Home` `End` `PgUp` `PgDn` | first, last, jump 5 |
+| `Enter` / click | open the task |
+| `s` | cycle the sort order: priority → name → id |
+| `p` / `n` | sort by priority / by name |
+| `r` | reverse the order |
+| `/` | filter by id, title, label or assignee (`Enter` keeps it, `Esc` clears it) |
+| `o` / `Ctrl+O` | open another directory |
+| `F5` / `Ctrl+R` | reload (the app also reloads by itself when a `.md` file changes) |
+| `?` | help |
+| `q` / `Esc` | quit, with confirmation: `s`/`y` = Yes, `n`/`Esc` = No (or click) |
 
-## Detalhes da task
+## Task details
 
-Abre numa janela interna sobre o quadro. Cabeçalho na ordem: **ID, Title, Status, Child of, Dependencies, Related to** (os três últimos só quando existem), seguido de prioridade, labels, datas e `SP-spec`/`SP-plans`, e das seções da task.
+Opens in a window over the board. The header shows, in this order: **ID, Title, Status, Child of, Dependencies, Related to** (the last three only when present), followed by priority, labels, dates and `SP-spec`/`SP-plans`, and then the task sections.
 
-| Tecla | Ação |
+| Key | Action |
 |---|---|
-| `↑ ↓` / `k j` | rolar o texto (como no `less`) |
-| `PgUp PgDn` / `b Espaço`, `Home End` / `g G` | página, início, fim |
-| `Tab` / `Shift+Tab` | percorrer os campos, de forma circular: ID → Child of → Dependencies → Related to → Description → Acceptance Criteria → Implementation Steps → ID. O foco começa no ID sem destaque; o campo focado fica com fundo colorido |
-| `← →` | num campo de vínculo, escolher a task vinculada |
-| `Enter` / clique no vínculo | abrir a task vinculada por cima (pilha de janelas) |
-| `q` / `Esc` | fechar a janela do topo e voltar à anterior |
+| `↑ ↓` / `k j` | scroll the text (as in `less`) |
+| `PgUp PgDn` / `b Space`, `Home End` / `g G` | page, start, end |
+| `Tab` / `Shift+Tab` | cycle through the fields: ID → Child of → Dependencies → Related to → Description → Acceptance Criteria → Implementation Steps → ID. Focus starts on ID without a highlight; the focused field gets a colored background |
+| `← →` | in a link field, choose the linked task |
+| `Enter` / click on a link | open the linked task on top (windows stack) |
+| `q` / `Esc` | close the top window and go back to the previous one |
 
-Vínculos mostram o status da task de destino (`✓` Done, `✗` Refused, `◐` In Progress, `○` To Do) e `?` quando a task não existe no backlog. Se a task aberta for editada no disco, a janela se atualiza mantendo o foco e a rolagem.
+Links show the status of the target task (`✓` Done, `✗` Refused, `◐` In Progress, `○` To Do), or `?` when the task does not exist in the backlog. If the open task is edited on disk, the window updates and keeps the focus and scroll position.
 
-## Robustez
+## Robustness
 
-- Arquivos com YAML inválido ou sem `id` são ignorados e listados num aviso (o topo mostra quantos).
-- Ids duplicados: fica o arquivo mais antigo; os outros entram no aviso.
-- `README.md` da pasta backlog é ignorado; CRLF e BOM são aceitos.
-- Os diretórios recentes ficam em `$XDG_CONFIG_HOME/task-viewer/recent.json`.
+- Files with invalid YAML or no `id` are skipped and listed in a warning (the top bar shows how many).
+- Duplicate ids: the oldest file is kept; the others are listed in the warning.
+- The backlog folder's `README.md` is ignored; CRLF and BOM are accepted.
+- Recent directories are stored in `$XDG_CONFIG_HOME/task-viewer/recent.json`.
 
-## Desenvolvimento
+## Development
 
 ```bash
 uv sync
-uv run pytest -q -n auto      # testes (lógica + interface via Textual Pilot)
+uv run pytest -q -n auto      # tests (logic + interface via Textual Pilot)
 uv run ruff check .           # lint
-uv run ruff format .          # formatação
+uv run ruff format .          # formatting
 uv run task-viewer tests/fixtures/backlog
 ```
 
-A CI (GitHub Actions) roda a cada pull request e a cada push na `main`: lint e formatação com Ruff, `uv.lock` em dia, e a suíte de testes com cobertura mínima de 93% no Linux e no Windows, em Python 3.11 e 3.14. O check **CI OK** resume o resultado e é o quality gate para o merge.
+CI (GitHub Actions) runs on every pull request and on every push to `main`: linting and formatting with Ruff, an up-to-date `uv.lock`, and the test suite with a minimum coverage of 93% on Linux and Windows, on Python 3.11 and 3.14. The **CI OK** check summarizes the result and is the quality gate for merging.
 
-Arquitetura: a lógica pura (`model`, `parser`, `loader`, `sorting`, `board`, `focus`, `recent`) é independente da interface; `ui/` contém as telas Textual. Design em `docs/superpowers/specs/`, plano em `docs/superpowers/plans/`, tarefas em `backlog/`.
+Architecture: the pure logic (`model`, `parser`, `loader`, `sorting`, `board`, `focus`, `recent`) is independent of the interface; `ui/` holds the Textual screens. The design is in `docs/superpowers/specs/`, the plan in `docs/superpowers/plans/` and the tasks in `backlog/`.
 
-## Licença
+## License
 
-Distribuído sob a licença [MIT](LICENSE).
+Distributed under the [MIT](LICENSE) license.
