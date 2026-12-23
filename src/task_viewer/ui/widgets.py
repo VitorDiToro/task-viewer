@@ -9,6 +9,7 @@ from textual.containers import Vertical, VerticalScroll
 from textual.message import Message
 from textual.widgets import Static
 
+from ..i18n import _
 from ..model import Column, Status, Task
 from . import palette as P
 
@@ -47,7 +48,7 @@ def card_text(task: Task) -> Text:
         glyph = f"◆ {task.raw_priority}"
     text.append(glyph, style=P.COMMENT if dim else color)
     text.append("\n")
-    title = task.title or "(sem título)"
+    title = task.title or _("(untitled)")
     if dim:
         text.append(title, style=P.COMMENT)
     elif refused:

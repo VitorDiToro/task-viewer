@@ -14,6 +14,7 @@ from textual.screen import ModalScreen
 from textual.widgets import Markdown, Static
 
 from ..focus import LINK_FIELDS, FieldId, FocusRing
+from ..i18n import _
 from ..loader import Backlog
 from ..model import Status, Task
 from . import palette as P
@@ -30,9 +31,6 @@ SECTION_FIELDS = {
     FieldId.ACCEPTANCE: "Acceptance Criteria",
     FieldId.STEPS: "Implementation Steps",
 }
-HINT = (
-    "↑↓ rolar · PgUp/PgDn página · Tab/Shift+Tab campos · ←→ vínculos · Enter abrir · q/Esc fechar"
-)
 
 
 def render_checkboxes(markdown: str) -> str:
@@ -70,13 +68,15 @@ class LinkChip(Static):
     def _label(target: str, linked: Task | None, chosen: bool = False) -> Text:
         if chosen:
             if linked is None:
-                return Text.assemble(("? ", "bold"), (target, "bold"), ("  não encontrada", ""))
-            glyph, _ = P.STATUS_GLYPH[linked.status]
+                return Text.assemble(("? ", "bold"), (target, "bold"), ("  " + _("not found"), ""))
+            glyph = P.STATUS_GLYPH[linked.status][0]
             title = linked.title if len(linked.title) <= 60 else linked.title[:59] + "…"
             return Text.assemble((f"{glyph} ", ""), (target, "bold"), ("  " + title, ""))
         if linked is None:
             return Text.assemble(
-                ("? ", f"bold {P.RED}"), (target, f"bold {P.RED}"), ("  não encontrada", P.COMMENT)
+                ("? ", f"bold {P.RED}"),
+                (target, f"bold {P.RED}"),
+                ("  " + _("not found"), P.COMMENT),
             )
         glyph, color = P.STATUS_GLYPH[linked.status]
         title = linked.title if len(linked.title) <= 60 else linked.title[:59] + "…"
@@ -122,7 +122,7 @@ class SectionBlock(Vertical):
         if self.markdown_source:
             yield Markdown(self.markdown_source, classes="section-body", open_links=False)
         else:
-            yield Static("(vazio)", classes="section-body empty")
+            yield Static(_("(empty)"), classes="section-body empty")
 
     def on_click(self) -> None:
         if self.field_id:
@@ -132,8 +132,8 @@ class SectionBlock(Vertical):
 class TaskDetailScreen(ModalScreen):
     AUTO_FOCUS = ""
     BINDINGS: ClassVar[list[BindingType]] = [
-        Binding("tab", "focus_field(1)", "Próximo campo", priority=True),
-        Binding("shift+tab", "focus_field(-1)", "Campo anterior", priority=True),
+        Binding("tab", "focus_field(1)", "Next field", priority=True),
+        Binding("shift+tab", "focus_field(-1)", "Previous field", priority=True),
         Binding("up,k", "scroll(-1)", show=False, priority=True),
         Binding("down,j", "scroll(1)", show=False, priority=True),
         Binding("pageup,b", "page(-1)", show=False, priority=True),
@@ -142,8 +142,8 @@ class TaskDetailScreen(ModalScreen):
         Binding("end,G", "scroll_edge(1)", show=False, priority=True),
         Binding("left,h", "link(-1)", show=False, priority=True),
         Binding("right,l", "link(1)", show=False, priority=True),
-        Binding("enter", "open_link", "Abrir vínculo", priority=True),
-        Binding("q,escape", "close", "Fechar", priority=True),
+        Binding("enter", "open_link", "Open link", priority=True),
+        Binding("q,escape", "close", "Close", priority=True),
     ]
 
     def __init__(self, task: Task, backlog: Backlog | None) -> None:
@@ -168,7 +168,7 @@ class TaskDetailScreen(ModalScreen):
                 with HeaderRow("Title"):
                     yield Static("Title", classes="header-label")
                     yield Static(
-                        Text(t.title or "(sem título)", style=f"bold {P.FOREGROUND}"),
+                        Text(t.title or _("(untitled)"), style=f"bold {P.FOREGROUND}"),
                         id="v-title",
                         classes="header-value",
                     )
@@ -194,7 +194,10 @@ class TaskDetailScreen(ModalScreen):
                 for sec in t.sections:
                     if sec.title.casefold() not in known:
                         yield SectionBlock(sec.title, sec.body)
-            yield Static(Text(HINT, style=P.COMMENT), id="detail-hint")
+            hint = _(
+                "↑↓ scroll · PgUp/PgDn page · Tab/Shift+Tab fields · ←→ links · Enter open · q/Esc close"
+            )
+            yield Static(Text(hint, style=P.COMMENT), id="detail-hint")
 
     def _meta(self) -> Text:
         t = self.item
@@ -305,7 +308,9 @@ class TaskDetailScreen(ModalScreen):
         linked = self._lookup(target)
         if linked is None:
             self.notify(
-                f"{target} não encontrada neste backlog.", title="Vínculo", severity="warning"
+                _("{id} was not found in this backlog.").format(id=target),
+                title=_("Link"),
+                severity="warning",
             )
             return
         self.app.open_task(linked)
@@ -320,7 +325,9 @@ class TaskDetailScreen(ModalScreen):
         if fresh is None:
             self.backlog = backlog
             self.notify(
-                f"{self.item.id} foi removida do backlog; mostrando a última versão lida.",
+                _("{id} was removed from the backlog; showing the last version read.").format(
+                    id=self.item.id
+                ),
                 severity="warning",
             )
             return

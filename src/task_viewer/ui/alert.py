@@ -15,7 +15,7 @@ from textual.widgets import Button, Static
 class AlertScreen(ModalScreen[None]):
     BINDINGS: ClassVar[list[BindingType]] = [Binding("escape,q,o", "close", "OK", show=False)]
 
-    def __init__(self, message: str, title: str = "⚠  Atenção") -> None:
+    def __init__(self, message: str, title: str) -> None:
         super().__init__()
         self.message = message
         self.title_text = title

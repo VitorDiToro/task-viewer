@@ -52,13 +52,13 @@ async def test_buttons_underline_first_letter_and_no_is_default(make_app, projec
         await pilot.press("q")
         screen = app.screen
         yes, no = screen.query_one("#yes"), screen.query_one("#no")
-        assert yes.label.plain == "Sim" and no.label.plain == "Não"
+        assert yes.label.plain == "Yes" and no.label.plain == "No"
         for button in (yes, no):
             (span,) = button.label.spans
             assert (span.start, span.end) == (0, 1)
             assert "underline" in str(span.style)
         assert app.focused is no
-        assert "Deseja realmente sair?" in str(screen.query_one("#quit-question").render())
+        assert "Do you really want to quit?" in str(screen.query_one("#quit-question").render())
         await pilot.press("left")
         assert app.focused is yes
         await pilot.press("right")

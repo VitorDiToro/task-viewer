@@ -3,7 +3,18 @@ from pathlib import Path
 
 import pytest
 
+from task_viewer import i18n
+
 FIXTURES = Path(__file__).parent / "fixtures"
+
+
+@pytest.fixture(autouse=True)
+def english(monkeypatch):
+    """Testes não dependem do idioma da máquina; quem precisa de outro chama `activate`."""
+    monkeypatch.setenv("LANGUAGE", "en")
+    i18n.activate("en")
+    yield
+    i18n.activate("en")
 
 
 @pytest.fixture

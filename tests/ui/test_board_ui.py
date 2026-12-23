@@ -64,7 +64,7 @@ async def test_sort_keys(make_app, project):
         await pilot.press("n")
         assert board.model.key is SortKey.NAME
         assert col_ids(board, Column.TODO) == ["task-10", "task-5", "task-3"]
-        assert "nome" in text_of(board.query_one("#topbar"))
+        assert "name" in text_of(board.query_one("#topbar"))
         await pilot.press("r")
         assert col_ids(board, Column.TODO) == ["task-3", "task-5", "task-10"]
         await pilot.press("p")

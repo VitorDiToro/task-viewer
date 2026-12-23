@@ -69,7 +69,7 @@ async def test_invalid_dir_alerts_and_keeps_board(make_app, project, tmp_path):
         alert = app.screen
         assert isinstance(alert, AlertScreen)
         assert text_of(alert.query_one("#alert-message")) == (
-            f"Nenhuma estrutura de backlog e tasks foi encontrada em {empty}"
+            f"No backlog structure with tasks was found in {empty}"
         )
         await pilot.press("enter")
         await pilot.pause()
@@ -79,6 +79,14 @@ async def test_invalid_dir_alerts_and_keeps_board(make_app, project, tmp_path):
         assert isinstance(app.screen, BoardScreen)
         assert app.backlog.dir == project / "backlog"
         assert len(app.board.cards) == 6
+
+
+async def test_alert_shows_braces_in_the_path_as_is(make_app, project, tmp_path):
+    app = make_app(project)
+    async with app.run_test(size=SIZE) as pilot:
+        screen = await open_picker(pilot, app)
+        await submit_path(pilot, screen, tmp_path / "{path} {x}")
+        assert "{path} {x}" in text_of(app.screen.query_one("#alert-message"))
 
 
 async def test_alert_closes_with_escape_and_click(make_app, project, tmp_path):

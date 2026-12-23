@@ -6,6 +6,7 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
+from .i18n import _
 from .model import Task
 from .parser import ParseError, parse_task
 
@@ -14,7 +15,7 @@ _ID_LINE = re.compile(r"^id\s*:", re.MULTILINE)
 
 class BacklogNotFound(Exception):
     def __init__(self, path: Path) -> None:
-        super().__init__(f"Nenhuma estrutura de backlog e tasks foi encontrada em {path}")
+        super().__init__(_("No backlog structure with tasks was found in {path}").format(path=path))
         self.path = path
 
 
@@ -95,7 +96,9 @@ def _dedupe(tasks: list[Task], warnings: list[str]) -> list[Task]:
         key = task.id.casefold()
         if key in kept:
             warnings.append(
-                f"{task.path.name}: id duplicado {task.id} (já usado por {kept[key].path.name})"
+                _("{file}: duplicate id {id} (already used by {other})").format(
+                    file=task.path.name, id=task.id, other=kept[key].path.name
+                )
             )
         else:
             kept[key] = task

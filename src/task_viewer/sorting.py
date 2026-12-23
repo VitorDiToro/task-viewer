@@ -6,17 +6,18 @@ import unicodedata
 from collections.abc import Iterable
 from enum import Enum
 
+from .i18n import N_, _
 from .model import Task
 
 
 class SortKey(Enum):
-    PRIORITY = "prioridade"
-    NAME = "nome"
-    ID = "id"
+    PRIORITY = N_("priority")
+    NAME = N_("name")
+    ID = N_("id")
 
     @property
     def label(self) -> str:
-        return self.value
+        return _(self.value)
 
     def next(self) -> SortKey:
         members = list(SortKey)

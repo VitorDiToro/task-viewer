@@ -250,7 +250,7 @@ async def test_open_detail_survives_task_removal(make_app, project):
         await pilot.pause()
         assert app.screen is screen
         assert screen.item.title == "Fase 2: GUI"
-        assert any("removida" in n.message for n in app._notifications)
+        assert any("removed" in n.message for n in app._notifications)
 
 
 def test_chosen_chip_label_has_no_inline_colors(fixture_backlog):
