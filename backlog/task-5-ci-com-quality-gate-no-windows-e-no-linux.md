@@ -1,7 +1,7 @@
 ---
 id: task-5
 title: CI com quality gate no Windows e no Linux
-status: In Progress
+status: Done
 assignee: []
 created_date: '2026-12-23 02:08'
 labels: [ci]
@@ -22,10 +22,10 @@ quality gate.
 
 ## Acceptance Criteria
 
-- [ ] #1 Todo PR aberto ou atualizado dispara a CI automaticamente
-- [ ] #2 A suíte de testes roda no Windows e no Linux, na menor e na maior versão de Python suportadas
-- [ ] #3 A CI reprova o PR se houver erro de lint, código fora da formatação, lockfile desatualizado ou cobertura abaixo do piso
-- [ ] #4 Um único check resume o resultado e pode ser exigido pela proteção da `main`
+- [x] #1 Todo PR aberto ou atualizado dispara a CI automaticamente
+- [x] #2 A suíte de testes roda no Windows e no Linux, na menor e na maior versão de Python suportadas
+- [x] #3 A CI reprova o PR se houver erro de lint, código fora da formatação, lockfile desatualizado ou cobertura abaixo do piso
+- [x] #4 Um único check resume o resultado e pode ser exigido pela proteção da `main`
 
 ## Implementation Steps
 
