@@ -3,6 +3,8 @@ name = "task-viewer"
 version = "0.1.0"
 description = "Visualizador TUI para backlogs no formato managing-backlog-tasks"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = ["textual>=8.0", "pyyaml>=6.0"]
 

@@ -75,3 +75,7 @@ uv run task-viewer tests/fixtures/backlog
 A CI (GitHub Actions) roda a cada pull request e a cada push na `main`: lint e formatação com Ruff, `uv.lock` em dia, e a suíte de testes com cobertura mínima de 93% no Linux e no Windows, em Python 3.11 e 3.14. O check **CI OK** resume o resultado e é o quality gate para o merge.
 
 Arquitetura: a lógica pura (`model`, `parser`, `loader`, `sorting`, `board`, `focus`, `recent`) é independente da interface; `ui/` contém as telas Textual. Design em `docs/superpowers/specs/`, plano em `docs/superpowers/plans/`, tarefas em `backlog/`.
+
+## Licença
+
+Distribuído sob a licença [MIT](LICENSE).

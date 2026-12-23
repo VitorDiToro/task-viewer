@@ -1,7 +1,7 @@
 ---
 id: task-9
 title: Licença MIT
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-23 13:54'
 labels: [docs]
@@ -20,9 +20,9 @@ modificar ou redistribuir o código. A licença escolhida é a MIT.
 
 ## Acceptance Criteria
 
-- [ ] #1 Existe um arquivo `LICENSE` na raiz com o texto padrão da MIT
-- [ ] #2 Os metadados do pacote declaram a licença, e o arquivo vai junto no pacote gerado
-- [ ] #3 O README informa a licença
+- [x] #1 Existe um arquivo `LICENSE` na raiz com o texto padrão da MIT
+- [x] #2 Os metadados do pacote declaram a licença, e o arquivo vai junto no pacote gerado
+- [x] #3 O README informa a licença
 
 ## Implementation Steps
 
