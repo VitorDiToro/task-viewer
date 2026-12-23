@@ -68,7 +68,7 @@ def test_unknown_message_falls_back_to_english(language):
 
 
 # ---- catálogos -----------------------------------------------------------------
-# Falhou? Veja "Traduções" no README: extrair, atualizar, traduzir e compilar.
+# Falhou? Veja "Translations" no README: extrair, atualizar, traduzir e compilar.
 
 
 def catalog_dir(language):

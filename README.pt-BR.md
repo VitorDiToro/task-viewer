@@ -24,6 +24,16 @@ task-viewer ~/Projects/KubaEq/backlog   # …ou a própria pasta backlog/
 
 Dentro do app, `o` troca de projeto sem fechar: digite o caminho (com `→` para completar), escolha um recente ou navegue pela árvore (pastas com backlog aparecem com `◆`). Se o diretório não tiver backlog nem tasks, um alerta avisa e o quadro atual continua aberto.
 
+## Idioma
+
+A interface segue o idioma de exibição do sistema: **inglês**, **português do Brasil** ou **espanhol**. Qualquer outro idioma cai no inglês. Para usar outro idioma só numa execução:
+
+```bash
+LANGUAGE=pt_BR task-viewer   # ou es, en
+```
+
+No Linux e no macOS, o idioma vem de `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` ou `LANG`, nesta ordem; no Windows, do idioma de exibição do Windows, quando nenhuma delas está definida. Os termos do formato das tasks (colunas, status, prioridades, campos e seções) não são traduzidos, e as teclas são as mesmas em todos os idiomas.
+
 ## Quadro
 
 Três colunas: **To Do**, **In Progress** e **Done**. Tasks *Refused* ficam em Done, em vermelho, mais destacadas que as Done (apagadas). Status desconhecidos (ex.: `Blocked`) vão para To Do com `⚠`. Cada cartão mostra id, prioridade, título, progresso dos critérios e labels.
@@ -76,7 +86,20 @@ uv run task-viewer tests/fixtures/backlog
 
 A CI (GitHub Actions) roda a cada pull request e a cada push na `main`: lint e formatação com Ruff, `uv.lock` em dia, e a suíte de testes com cobertura mínima de 93% no Linux e no Windows, em Python 3.11 e 3.14. O check **CI OK** resume o resultado e é o quality gate para o merge.
 
-Arquitetura: a lógica pura (`model`, `parser`, `loader`, `sorting`, `board`, `focus`, `recent`) é independente da interface; `ui/` contém as telas Textual. Design em `docs/superpowers/specs/`, plano em `docs/superpowers/plans/`, tarefas em `backlog/`.
+Arquitetura: a lógica pura (`model`, `parser`, `loader`, `sorting`, `board`, `focus`, `recent`, `i18n`) é independente da interface; `ui/` contém as telas Textual. Design em `docs/superpowers/specs/`, plano em `docs/superpowers/plans/`, tarefas em `backlog/`.
+
+### Traduções
+
+O texto-fonte é o inglês, no código, dentro de `_()` ou `ngettext()`. As traduções ficam em `src/task_viewer/locale/<idioma>/LC_MESSAGES/task_viewer.po`. Depois de mudar um texto:
+
+```bash
+uv run pybabel extract --add-location=file --sort-by-file -o messages.pot src/task_viewer
+uv run pybabel update -i messages.pot -d src/task_viewer/locale -D task_viewer --no-fuzzy-matching --width 100
+# traduza as entradas novas nos .po e depois:
+uv run pybabel compile -d src/task_viewer/locale -D task_viewer
+```
+
+Faça commit dos arquivos `.po` e `.mo`. Os testes falham se uma tradução estiver faltando, sobrando ou não compilada.
 
 ## Licença
 

@@ -1,7 +1,7 @@
 ---
 id: task-10
 title: Interface em inglês, português e espanhol
-status: To Do
+status: Done
 assignee: []
 created_date: '2026-12-23 17:30'
 labels: [tui, i18n]
@@ -21,11 +21,11 @@ e volta ao inglês quando o idioma não é suportado ou falta uma tradução.
 
 ## Acceptance Criteria
 
-- [ ] #1 A interface e o `--help` aparecem em inglês, português do Brasil ou espanhol, conforme o idioma do sistema, no Linux e no Windows
-- [ ] #2 Com o sistema em outro idioma, a interface aparece em inglês; uma frase sem tradução também
-- [ ] #3 Os termos do formato das tasks (colunas, status, prioridades, campos e seções) e as teclas são os mesmos nos três idiomas
-- [ ] #4 A CI reprova um PR com tradução faltando, sobrando ou não compilada
-- [ ] #5 Os READMEs explicam como o idioma é escolhido e como atualizar as traduções
+- [x] #1 A interface e o `--help` aparecem em inglês, português do Brasil ou espanhol, conforme o idioma do sistema, no Linux e no Windows
+- [x] #2 Com o sistema em outro idioma, a interface aparece em inglês; uma frase sem tradução também
+- [x] #3 Os termos do formato das tasks (colunas, status, prioridades, campos e seções) e as teclas são os mesmos nos três idiomas
+- [x] #4 A CI reprova um PR com tradução faltando, sobrando ou não compilada
+- [x] #5 Os READMEs explicam como o idioma é escolhido e como atualizar as traduções
 
 ## Implementation Steps
 
