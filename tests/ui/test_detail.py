@@ -4,7 +4,15 @@ from task_viewer.ui.detail import TaskDetailScreen
 
 from .conftest import SIZE, text_of
 
-FIELD_IDS = ["f-id", "f-child-of", "f-dependencies", "f-related-to", "f-description", "f-acceptance", "f-steps"]
+FIELD_IDS = [
+    "f-id",
+    "f-child-of",
+    "f-dependencies",
+    "f-related-to",
+    "f-description",
+    "f-acceptance",
+    "f-steps",
+]
 
 
 def focused_ids(screen):
@@ -60,7 +68,12 @@ async def test_absent_link_rows_not_rendered(make_app, project):
         assert labels == ["ID", "Title", "Status"]
         assert len(screen.query("#f-child-of")) == 0
         sections = [text_of(w) for w in screen.query(".section-title")]
-        assert sections == ["Description", "Acceptance Criteria", "Implementation Steps", "Reason for refusal"]
+        assert sections == [
+            "Description",
+            "Acceptance Criteria",
+            "Implementation Steps",
+            "Reason for refusal",
+        ]
 
 
 async def test_initial_focus_not_highlighted(make_app, project):
@@ -118,7 +131,7 @@ async def test_left_right_choose_link(make_app, project):
         screen = await open_task3(pilot, app)
         await pilot.press("tab", "tab")
         assert screen.ring.current is FieldId.DEPENDENCIES
-        chosen = lambda: [c.target for c in screen.query(".chip.chosen")]  # noqa: E731
+        chosen = lambda: [c.target for c in screen.query(".chip.chosen")]
         assert chosen() == ["task-1"]
         await pilot.press("right")
         assert chosen() == ["task-99"]
@@ -211,7 +224,12 @@ async def test_open_detail_refreshes_on_reload_and_keeps_focus(make_app, project
         screen = await open_task3(pilot, app)
         await pilot.press("tab", "tab", "right")  # Dependencies, task-99
         f = project / "backlog" / "task-3-fase-2-gui.md"
-        f.write_text(f.read_text(encoding="utf-8").replace("title: 'Fase 2: GUI'", "title: 'Fase 2: GUI nova'"), encoding="utf-8")
+        f.write_text(
+            f.read_text(encoding="utf-8").replace(
+                "title: 'Fase 2: GUI'", "title: 'Fase 2: GUI nova'"
+            ),
+            encoding="utf-8",
+        )
         t = time.time() + 10
         os.utime(f, (t, t))
         await app.check_reload()
@@ -242,4 +260,6 @@ def test_chosen_chip_label_has_no_inline_colors(fixture_backlog):
     t = parse_task(fixture_backlog / "task-1-fase-1-nucleo.md")
     for linked in (t, None):
         label = LinkChip._label("task-1", linked, chosen=True)
-        assert all(s.style.color is None for s in label.spans if hasattr(s.style, "color")), label.spans
+        assert all(s.style.color is None for s in label.spans if hasattr(s.style, "color")), (
+            label.spans
+        )

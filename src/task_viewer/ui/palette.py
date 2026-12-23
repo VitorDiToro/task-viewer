@@ -12,7 +12,7 @@ PURPLE = "#bd93f9"
 RED = "#ff5555"
 YELLOW = "#f1fa8c"
 
-from ..model import Column, Priority, Status  # noqa: E402
+from ..model import Column, Priority, Status
 
 COLUMN_COLOR = {Column.TODO: CYAN, Column.IN_PROGRESS: ORANGE, Column.DONE: GREEN}
 

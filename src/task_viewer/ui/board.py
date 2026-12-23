@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import ClassVar
 
 from rich.text import Text
 from textual import on
 from textual.app import ComposeResult
-from textual.binding import Binding
+from textual.binding import Binding, BindingType
 from textual.containers import Horizontal
 from textual.screen import Screen
 from textual.widgets import Footer, Input, Static
@@ -29,7 +30,7 @@ def pretty_path(path: Path) -> str:
 
 class BoardScreen(Screen):
     AUTO_FOCUS = ""  # o teclado é do quadro; o filtro só recebe foco com '/'
-    BINDINGS = [
+    BINDINGS: ClassVar[list[BindingType]] = [
         Binding("up,k", "move(0,-1)", "↑", show=False),
         Binding("down,j", "move(0,1)", "↓", show=False),
         Binding("left,h", "move(-1,0)", "←", show=False),
@@ -59,7 +60,9 @@ class BoardScreen(Screen):
 
     def compose(self) -> ComposeResult:
         yield Static(id="topbar")
-        yield Input(placeholder="filtrar por id, título, label…  (Enter mantém, Esc limpa)", id="filter")
+        yield Input(
+            placeholder="filtrar por id, título, label…  (Enter mantém, Esc limpa)", id="filter"
+        )
         with Horizontal(id="columns"):
             for column in Column:
                 yield BoardColumn(column)
@@ -73,13 +76,17 @@ class BoardScreen(Screen):
         return self.query_one(f"#col-{column.name.lower().replace('_', '-')}", BoardColumn)
 
     async def show_backlog(self, backlog: Backlog | None, keep_selection: bool = False) -> None:
-        same_dir = self.backlog is not None and backlog is not None and self.backlog.dir == backlog.dir
+        same_dir = (
+            self.backlog is not None and backlog is not None and self.backlog.dir == backlog.dir
+        )
         self.backlog = backlog
         tasks = backlog.tasks if backlog else ()
         if keep_selection and same_dir:
             self.model.set_tasks(tasks)
         else:
-            self.model = BoardModel(tasks, self.model.key, self.model.reverse, self.model.filter_text)
+            self.model = BoardModel(
+                tasks, self.model.key, self.model.reverse, self.model.filter_text
+            )
         await self.refresh_board()
 
     async def refresh_board(self) -> None:
@@ -121,13 +128,16 @@ class BoardScreen(Screen):
     def update_chrome(self) -> None:
         for column in Column:
             self.column_widget(column).set_title(
-                len(self.model.columns[column]), active=column is self.model.col and self.model.selected is not None
+                len(self.model.columns[column]),
+                active=column is self.model.col and self.model.selected is not None,
             )
         bar = Text()
         bar.append(" ◆ Task Viewer ", style=f"bold {P.BACKGROUND} on {P.PURPLE}")
         bar.append("  ")
         if self.backlog is None:
-            bar.append("nenhum backlog aberto — pressione o para escolher um diretório", style=P.COMMENT)
+            bar.append(
+                "nenhum backlog aberto — pressione o para escolher um diretório", style=P.COMMENT
+            )
         else:
             bar.append(pretty_path(self.backlog.dir), style=f"bold {P.CYAN}")
             bar.append("   │  ", style=P.COMMENT)
@@ -143,7 +153,10 @@ class BoardScreen(Screen):
             bar.append(f"{self.model.key.label} {arrow}", style=f"bold {P.GREEN}")
             if self.backlog.warnings:
                 n = len(self.backlog.warnings)
-                bar.append(f"  │  ⚠ {n} arquivo{'s' if n > 1 else ''} ignorado{'s' if n > 1 else ''}", style=P.ORANGE)
+                bar.append(
+                    f"  │  ⚠ {n} arquivo{'s' if n > 1 else ''} ignorado{'s' if n > 1 else ''}",
+                    style=P.ORANGE,
+                )
         self.query_one("#topbar", Static).update(bar)
 
     def _apply_selection(self, previous_id: str | None) -> None:
@@ -207,7 +220,9 @@ class BoardScreen(Screen):
             self._filter_timer.stop()
             self._filter_timer = None
         if self.model.total > self.DEBOUNCE_OVER:
-            self._filter_timer = self.set_timer(self.DEBOUNCE_SECONDS, lambda: self._apply_filter(event.value))
+            self._filter_timer = self.set_timer(
+                self.DEBOUNCE_SECONDS, lambda: self._apply_filter(event.value)
+            )
         else:
             await self._apply_filter(event.value)
 

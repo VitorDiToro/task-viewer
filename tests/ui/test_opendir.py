@@ -16,7 +16,9 @@ def other_project(project):
     """Segundo projeto com uma task só, ao lado do primeiro."""
     other = project.parent / "outro"
     (other / "backlog").mkdir(parents=True)
-    (other / "backlog" / "task-1-unica.md").write_text("---\nid: task-1\ntitle: Única\nstatus: In Progress\n---\n", encoding="utf-8")
+    (other / "backlog" / "task-1-unica.md").write_text(
+        "---\nid: task-1\ntitle: Única\nstatus: In Progress\n---\n", encoding="utf-8"
+    )
     return other
 
 
@@ -161,10 +163,14 @@ async def test_reload_picks_up_external_changes(make_app, project):
     async with app.run_test(size=SIZE) as pilot:
         await pilot.pause()
         f = project / "backlog" / "task-10-arvore.md"
-        f.write_text(f.read_text(encoding="utf-8").replace("status: to do", "status: Done"), encoding="utf-8")
+        f.write_text(
+            f.read_text(encoding="utf-8").replace("status: to do", "status: Done"), encoding="utf-8"
+        )
         t = time.time() + 10
         os.utime(f, (t, t))
-        (project / "backlog" / "task-11-nova.md").write_text("---\nid: task-11\ntitle: Nova\n---\n", encoding="utf-8")
+        (project / "backlog" / "task-11-nova.md").write_text(
+            "---\nid: task-11\ntitle: Nova\n---\n", encoding="utf-8"
+        )
         await app.check_reload()
         await pilot.pause()
         assert app.board.cards["task-10"].has_class("done")
@@ -177,7 +183,9 @@ async def test_reload_keeps_selection(make_app, project):
         await pilot.pause()
         await pilot.press("right")
         assert app.board.model.selected.id == "task-2"
-        shutil.copy(project / "backlog" / "task-1-fase-1-nucleo.md", project / "backlog" / "task-1-copia.md")
+        shutil.copy(
+            project / "backlog" / "task-1-fase-1-nucleo.md", project / "backlog" / "task-1-copia.md"
+        )
         await pilot.press("f5")
         await pilot.pause()
         assert app.board.model.selected.id == "task-2"

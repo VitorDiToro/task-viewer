@@ -2,16 +2,18 @@
 
 from __future__ import annotations
 
+from typing import ClassVar
+
 from textual import on
 from textual.app import ComposeResult
-from textual.binding import Binding
+from textual.binding import Binding, BindingType
 from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
 from textual.widgets import Button, Static
 
 
 class AlertScreen(ModalScreen[None]):
-    BINDINGS = [Binding("escape,q,o", "close", "OK", show=False)]
+    BINDINGS: ClassVar[list[BindingType]] = [Binding("escape,q,o", "close", "OK", show=False)]
 
     def __init__(self, message: str, title: str = "⚠  Atenção") -> None:
         super().__init__()
