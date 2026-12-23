@@ -94,7 +94,7 @@ O texto-fonte é o inglês, no código, dentro de `_()` ou `ngettext()`. As trad
 
 ```bash
 uv run pybabel extract --add-location=file --sort-by-file -o messages.pot src/task_viewer
-uv run pybabel update -i messages.pot -d src/task_viewer/locale -D task_viewer --no-fuzzy-matching --width 100
+uv run pybabel update -i messages.pot -d src/task_viewer/locale -D task_viewer --no-fuzzy-matching --ignore-obsolete --width 100
 # traduza as entradas novas nos .po e depois:
 uv run pybabel compile -d src/task_viewer/locale -D task_viewer
 ```
