@@ -1,5 +1,7 @@
 # Task Viewer
 
+[![CI](https://github.com/VitorDiToro/task-viewer/actions/workflows/ci.yml/badge.svg)](https://github.com/VitorDiToro/task-viewer/actions/workflows/ci.yml)
+
 Visualizador TUI (terminal) para backlogs no formato da skill **managing-backlog-tasks**: uma task por arquivo `backlog/task-N-<slug>.md`, com frontmatter YAML e as seções *Description*, *Acceptance Criteria* e *Implementation Steps*. Tema inspirado no [Dracula](https://draculatheme.com/).
 
 O app só **lê**: nunca altera os arquivos do backlog.
@@ -65,7 +67,11 @@ Vínculos mostram o status da task de destino (`✓` Done, `✗` Refused, `◐` 
 ```bash
 uv sync
 uv run pytest -q -n auto      # testes (lógica + interface via Textual Pilot)
+uv run ruff check .           # lint
+uv run ruff format .          # formatação
 uv run task-viewer tests/fixtures/backlog
 ```
+
+A CI (GitHub Actions) roda a cada pull request e a cada push na `main`: lint e formatação com Ruff, `uv.lock` em dia, e a suíte de testes com cobertura mínima de 93% no Linux e no Windows, em Python 3.11 e 3.14. O check **CI OK** resume o resultado e é o quality gate para o merge.
 
 Arquitetura: a lógica pura (`model`, `parser`, `loader`, `sorting`, `board`, `focus`, `recent`) é independente da interface; `ui/` contém as telas Textual. Design em `docs/superpowers/specs/`, plano em `docs/superpowers/plans/`, tarefas em `backlog/`.
