@@ -1,6 +1,7 @@
 import os
 import shutil
 import time
+from pathlib import Path
 
 from task_viewer.recent import RecentDirs
 from task_viewer.ui.alert import AlertScreen
@@ -15,7 +16,7 @@ def other_project(project):
     """Segundo projeto com uma task só, ao lado do primeiro."""
     other = project.parent / "outro"
     (other / "backlog").mkdir(parents=True)
-    (other / "backlog" / "task-1-unica.md").write_text("---\nid: task-1\ntitle: Única\nstatus: In Progress\n---\n")
+    (other / "backlog" / "task-1-unica.md").write_text("---\nid: task-1\ntitle: Única\nstatus: In Progress\n---\n", encoding="utf-8")
     return other
 
 
@@ -42,7 +43,7 @@ async def test_valid_project_switches_backlog(make_app, project):
         await submit_path(pilot, screen, other)
         assert isinstance(app.screen, BoardScreen)
         assert app.backlog.dir == other / "backlog"
-        assert "outro/backlog" in text_of(app.board.query_one("#topbar"))
+        assert str(Path("outro", "backlog")) in text_of(app.board.query_one("#topbar"))
         assert list(app.board.cards) == ["task-1"]
         assert app.recent.items[0] == other / "backlog"
 
@@ -160,10 +161,10 @@ async def test_reload_picks_up_external_changes(make_app, project):
     async with app.run_test(size=SIZE) as pilot:
         await pilot.pause()
         f = project / "backlog" / "task-10-arvore.md"
-        f.write_text(f.read_text().replace("status: to do", "status: Done"))
+        f.write_text(f.read_text(encoding="utf-8").replace("status: to do", "status: Done"), encoding="utf-8")
         t = time.time() + 10
         os.utime(f, (t, t))
-        (project / "backlog" / "task-11-nova.md").write_text("---\nid: task-11\ntitle: Nova\n---\n")
+        (project / "backlog" / "task-11-nova.md").write_text("---\nid: task-11\ntitle: Nova\n---\n", encoding="utf-8")
         await app.check_reload()
         await pilot.pause()
         assert app.board.cards["task-10"].has_class("done")
