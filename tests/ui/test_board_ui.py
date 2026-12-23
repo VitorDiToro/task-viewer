@@ -134,7 +134,10 @@ async def test_warning_notification_for_broken_files(make_app, fixture_backlog):
 async def test_ids_that_sanitize_alike_do_not_crash(make_app, tmp_path):
     from task_viewer.ui.widgets import safe_id
 
-    assert len({safe_id(x) for x in ["tarefa-ç", "tarefa-é", "task-1.1", "task-1_1", "task-1_2e_1"]}) == 5
+    assert (
+        len({safe_id(x) for x in ["tarefa-ç", "tarefa-é", "task-1.1", "task-1_1", "task-1_2e_1"]})
+        == 5
+    )
     d = tmp_path / "backlog"
     d.mkdir()
     (d / "a.md").write_text("---\nid: tarefa-ç\n---\n", encoding="utf-8")

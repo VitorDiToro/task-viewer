@@ -3,14 +3,15 @@
 from __future__ import annotations
 
 import os
+from collections.abc import Iterable
 from functools import lru_cache
 from pathlib import Path
-from typing import Iterable
+from typing import ClassVar
 
 from rich.text import Text
 from textual import on
 from textual.app import ComposeResult
-from textual.binding import Binding
+from textual.binding import Binding, BindingType
 from textual.containers import Horizontal, Vertical
 from textual.screen import ModalScreen
 from textual.suggester import Suggester
@@ -36,7 +37,11 @@ class PathSuggester(Suggester):
         if not prefix:
             return None
         try:
-            names = sorted(e.name for e in os.scandir(parent or ".") if e.is_dir() and e.name.startswith(prefix))
+            names = sorted(
+                e.name
+                for e in os.scandir(parent or ".")
+                if e.is_dir() and e.name.startswith(prefix)
+            )
         except OSError:
             return None
         visible = [n for n in names if not n.startswith(".")] or names
@@ -71,7 +76,9 @@ def decorate_label(label: Text, path: Path) -> Text:
 class DirTree(DirectoryTree):
     """Árvore só com diretórios (sem os ocultos); 'o' abre o destacado."""
 
-    BINDINGS = [Binding("o", "open_highlighted", "Abrir este", show=False)]
+    BINDINGS: ClassVar[list[BindingType]] = [
+        Binding("o", "open_highlighted", "Abrir este", show=False)
+    ]
 
     def filter_paths(self, paths: Iterable[Path]) -> Iterable[Path]:
         return [p for p in paths if p.is_dir() and not p.name.startswith(".")]
@@ -97,7 +104,7 @@ def _tree_root(current: Path | None) -> Path:
 
 class OpenDirScreen(ModalScreen[None]):
     AUTO_FOCUS = "#path"
-    BINDINGS = [Binding("escape", "cancel", "Cancelar")]
+    BINDINGS: ClassVar[list[BindingType]] = [Binding("escape", "cancel", "Cancelar")]
 
     def __init__(self, current: Path | None, recent: list[Path]) -> None:
         super().__init__()
@@ -119,7 +126,12 @@ class OpenDirScreen(ModalScreen[None]):
                 ),
                 id="open-intro",
             )
-            yield Input(value=start, placeholder="~/Projects/meu-projeto", suggester=PathSuggester(), id="path")
+            yield Input(
+                value=start,
+                placeholder="~/Projects/meu-projeto",
+                suggester=PathSuggester(),
+                id="path",
+            )
             yield Static(id="path-status")
             with Horizontal(id="open-panes"):
                 with Vertical(id="recent-pane"):
@@ -155,7 +167,11 @@ class OpenDirScreen(ModalScreen[None]):
         except (BacklogNotFound, OSError):
             status.update(Text("✗ nenhum backlog aqui", style=P.RED))
             return
-        status.update(Text.assemble(("✓ backlog encontrado: ", P.GREEN), (pretty_path(found), f"bold {P.GREEN}")))
+        status.update(
+            Text.assemble(
+                ("✓ backlog encontrado: ", P.GREEN), (pretty_path(found), f"bold {P.GREEN}")
+            )
+        )
 
     @on(Input.Changed, "#path")
     def _path_changed(self, event: Input.Changed) -> None:

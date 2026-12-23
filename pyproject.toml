@@ -13,7 +13,9 @@ task-viewer = "task_viewer.cli:main"
 dev = [
     "pytest>=8",
     "pytest-asyncio>=0.24",
+    "pytest-cov>=7.1.0",
     "pytest-xdist>=3.8.0",
+    "ruff>=0.17.8",
 ]
 
 [build-system]
@@ -27,3 +29,15 @@ packages = ["src/task_viewer"]
 testpaths = ["tests"]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 100
+
+[tool.coverage.run]
+source = ["task_viewer"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 93
+show_missing = true
+skip_covered = true

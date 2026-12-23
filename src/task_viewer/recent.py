@@ -42,6 +42,8 @@ class RecentDirs:
             return
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True)
-            self.path.write_text(json.dumps([str(p) for p in self._items], indent=2), encoding="utf-8")
+            self.path.write_text(
+                json.dumps([str(p) for p in self._items], indent=2), encoding="utf-8"
+            )
         except OSError:
             pass

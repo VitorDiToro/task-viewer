@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import re
+from typing import ClassVar
 
 from rich.text import Text
 from textual.app import ComposeResult
-from textual.binding import Binding
+from textual.binding import Binding, BindingType
 from textual.containers import Horizontal, Vertical, VerticalScroll
 from textual.message import Message
 from textual.screen import ModalScreen
@@ -29,7 +30,9 @@ SECTION_FIELDS = {
     FieldId.ACCEPTANCE: "Acceptance Criteria",
     FieldId.STEPS: "Implementation Steps",
 }
-HINT = "↑↓ rolar · PgUp/PgDn página · Tab/Shift+Tab campos · ←→ vínculos · Enter abrir · q/Esc fechar"
+HINT = (
+    "↑↓ rolar · PgUp/PgDn página · Tab/Shift+Tab campos · ←→ vínculos · Enter abrir · q/Esc fechar"
+)
 
 
 def render_checkboxes(markdown: str) -> str:
@@ -46,7 +49,7 @@ class LinkChip(Static):
     """Uma task vinculada, clicável."""
 
     class Clicked(Message):
-        def __init__(self, chip: "LinkChip") -> None:
+        def __init__(self, chip: LinkChip) -> None:
             super().__init__()
             self.chip = chip
 
@@ -72,10 +75,14 @@ class LinkChip(Static):
             title = linked.title if len(linked.title) <= 60 else linked.title[:59] + "…"
             return Text.assemble((f"{glyph} ", ""), (target, "bold"), ("  " + title, ""))
         if linked is None:
-            return Text.assemble(("? ", f"bold {P.RED}"), (target, f"bold {P.RED}"), ("  não encontrada", P.COMMENT))
+            return Text.assemble(
+                ("? ", f"bold {P.RED}"), (target, f"bold {P.RED}"), ("  não encontrada", P.COMMENT)
+            )
         glyph, color = P.STATUS_GLYPH[linked.status]
         title = linked.title if len(linked.title) <= 60 else linked.title[:59] + "…"
-        return Text.assemble((f"{glyph} ", color), (target, f"bold {P.PINK}"), ("  " + title, P.FOREGROUND))
+        return Text.assemble(
+            (f"{glyph} ", color), (target, f"bold {P.PINK}"), ("  " + title, P.FOREGROUND)
+        )
 
     def on_click(self, event) -> None:
         event.stop()
@@ -124,7 +131,7 @@ class SectionBlock(Vertical):
 
 class TaskDetailScreen(ModalScreen):
     AUTO_FOCUS = ""
-    BINDINGS = [
+    BINDINGS: ClassVar[list[BindingType]] = [
         Binding("tab", "focus_field(1)", "Próximo campo", priority=True),
         Binding("shift+tab", "focus_field(-1)", "Campo anterior", priority=True),
         Binding("up,k", "scroll(-1)", show=False, priority=True),
@@ -155,10 +162,16 @@ class TaskDetailScreen(ModalScreen):
             with VerticalScroll(id="detail-body", can_focus=False):
                 with HeaderRow("ID", field=FieldId.ID, id="f-id"):
                     yield Static("ID", classes="header-label")
-                    yield Static(Text(t.id, style=f"bold {P.PINK}"), id="v-id", classes="header-value")
+                    yield Static(
+                        Text(t.id, style=f"bold {P.PINK}"), id="v-id", classes="header-value"
+                    )
                 with HeaderRow("Title"):
                     yield Static("Title", classes="header-label")
-                    yield Static(Text(t.title or "(sem título)", style=f"bold {P.FOREGROUND}"), id="v-title", classes="header-value")
+                    yield Static(
+                        Text(t.title or "(sem título)", style=f"bold {P.FOREGROUND}"),
+                        id="v-title",
+                        classes="header-value",
+                    )
                 with HeaderRow("Status"):
                     yield Static("Status", classes="header-label")
                     yield Static(status_text(t), id="v-status", classes="header-value")
@@ -174,7 +187,9 @@ class TaskDetailScreen(ModalScreen):
                 yield Static(self._meta(), id="meta")
                 for field, name in SECTION_FIELDS.items():
                     sec = t.section(name)
-                    yield SectionBlock(name, sec.body if sec else "", field=field, id=f"f-{field.value}")
+                    yield SectionBlock(
+                        name, sec.body if sec else "", field=field, id=f"f-{field.value}"
+                    )
                 known = {n.casefold() for n in SECTION_FIELDS.values()}
                 for sec in t.sections:
                     if sec.title.casefold() not in known:
@@ -273,7 +288,9 @@ class TaskDetailScreen(ModalScreen):
 
     def action_page(self, direction: int) -> None:
         body = self.body
-        body.scroll_relative(y=direction * max(1, body.scrollable_content_region.height - 1), animate=False)
+        body.scroll_relative(
+            y=direction * max(1, body.scrollable_content_region.height - 1), animate=False
+        )
 
     def action_scroll_edge(self, end: int) -> None:
         self.body.scroll_end(animate=False) if end else self.body.scroll_home(animate=False)
@@ -287,7 +304,9 @@ class TaskDetailScreen(ModalScreen):
     def _open(self, target: str) -> None:
         linked = self._lookup(target)
         if linked is None:
-            self.notify(f"{target} não encontrada neste backlog.", title="Vínculo", severity="warning")
+            self.notify(
+                f"{target} não encontrada neste backlog.", title="Vínculo", severity="warning"
+            )
             return
         self.app.open_task(linked)
 
@@ -300,7 +319,10 @@ class TaskDetailScreen(ModalScreen):
         fresh = backlog.by_id(self.item.id)
         if fresh is None:
             self.backlog = backlog
-            self.notify(f"{self.item.id} foi removida do backlog; mostrando a última versão lida.", severity="warning")
+            self.notify(
+                f"{self.item.id} foi removida do backlog; mostrando a última versão lida.",
+                severity="warning",
+            )
             return
         old_ring, old_scroll = self.ring, self.body.scroll_y
         self.item, self.backlog = fresh, backlog

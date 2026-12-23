@@ -20,7 +20,13 @@ def test_priority_order_with_numeric_id_tiebreak():
         T("task-1", prio=Priority.LOW),
         T("task-4", prio=Priority.MEDIUM),
     ]
-    assert ids(sort_tasks(tasks, SortKey.PRIORITY)) == ["task-2", "task-10", "task-4", "task-1", "task-3"]
+    assert ids(sort_tasks(tasks, SortKey.PRIORITY)) == [
+        "task-2",
+        "task-10",
+        "task-4",
+        "task-1",
+        "task-3",
+    ]
 
 
 def test_priority_reverse():

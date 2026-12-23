@@ -57,7 +57,12 @@ def card_text(task: Task) -> Text:
     done, total = task.criteria_progress
     extras = []
     if total:
-        extras.append((f"{progress_bar(done, total)} {done}/{total}", P.COMMENT if dim else (P.GREEN if done == total else P.PURPLE)))
+        extras.append(
+            (
+                f"{progress_bar(done, total)} {done}/{total}",
+                P.COMMENT if dim else (P.GREEN if done == total else P.PURPLE),
+            )
+        )
     if task.labels:
         extras.append(("  ".join(f"#{lb}" for lb in task.labels), P.COMMENT if dim else P.CYAN))
     if extras:

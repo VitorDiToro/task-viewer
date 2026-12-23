@@ -29,7 +29,7 @@ class FocusRing:
         self.link_index = 0
 
     @classmethod
-    def for_task(cls, task: Task) -> "FocusRing":
+    def for_task(cls, task: Task) -> FocusRing:
         links = {
             FieldId.CHILD_OF: [task.child_of] if task.child_of else [],
             FieldId.DEPENDENCIES: list(task.dependencies),

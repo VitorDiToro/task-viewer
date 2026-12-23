@@ -24,7 +24,7 @@ class Status(Enum):
     UNKNOWN = "?"
 
     @classmethod
-    def parse(cls, raw: object) -> "Status":
+    def parse(cls, raw: object) -> Status:
         key = _norm(str(raw or ""))
         for status in (cls.TODO, cls.IN_PROGRESS, cls.DONE, cls.REFUSED):
             if _norm(status.value) == key:
@@ -43,7 +43,7 @@ class Priority(Enum):
         return {"high": 0, "medium": 1, "low": 2}.get(self.value, 3)
 
     @classmethod
-    def parse(cls, raw: object) -> "Priority":
+    def parse(cls, raw: object) -> Priority:
         key = str(raw or "").strip().casefold()
         for prio in (cls.HIGH, cls.MEDIUM, cls.LOW):
             if prio.value == key:
