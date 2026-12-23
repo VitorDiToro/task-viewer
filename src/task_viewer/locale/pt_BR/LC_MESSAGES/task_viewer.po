@@ -1,0 +1,369 @@
+# Brazilian Portuguese translations for Task Viewer.
+# This file is distributed under the same license as the Task Viewer project.
+msgid ""
+msgstr ""
+"Project-Id-Version: task-viewer 0.1.0\n"
+"Report-Msgid-Bugs-To: https://github.com/VitorDiToro/task-viewer/issues\n"
+"POT-Creation-Date: 2026-12-23 17:33-0300\n"
+"PO-Revision-Date: 2026-12-23 17:33-0300\n"
+"Last-Translator: Task Viewer contributors\n"
+"Language: pt_BR\n"
+"Language-Team: Brazilian Portuguese\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: src/task_viewer/cli.py
+msgid "TUI viewer for backlogs in the managing-backlog-tasks format."
+msgstr "Visualizador TUI de backlogs no formato managing-backlog-tasks."
+
+#: src/task_viewer/cli.py
+msgid "path"
+msgstr "caminho"
+
+#: src/task_viewer/cli.py
+msgid "backlog/ folder or the project folder that contains it (default: current directory)"
+msgstr "pasta backlog/ ou a pasta do projeto que a contém (padrão: diretório atual)"
+
+#: src/task_viewer/loader.py src/task_viewer/ui/app.py
+#, python-brace-format
+msgid "No backlog structure with tasks was found in {path}"
+msgstr "Nenhuma estrutura de backlog e tasks foi encontrada em {path}"
+
+#: src/task_viewer/loader.py
+#, python-brace-format
+msgid "{file}: duplicate id {id} (already used by {other})"
+msgstr "{file}: id duplicado {id} (já usado por {other})"
+
+#: src/task_viewer/parser.py
+msgid "no YAML frontmatter (---)"
+msgstr "sem frontmatter YAML (---)"
+
+#: src/task_viewer/parser.py
+msgid "frontmatter without the closing ---"
+msgstr "frontmatter sem o --- de fechamento"
+
+#: src/task_viewer/parser.py
+#, python-brace-format
+msgid "invalid YAML ({error})"
+msgstr "YAML inválido ({error})"
+
+#: src/task_viewer/parser.py
+msgid "frontmatter is not a key: value map"
+msgstr "frontmatter não é um mapa chave: valor"
+
+#: src/task_viewer/parser.py
+msgid "missing 'id' field"
+msgstr "campo 'id' ausente"
+
+#: src/task_viewer/parser.py
+#, python-brace-format
+msgid "could not be read ({error})"
+msgstr "não foi possível ler ({error})"
+
+#: src/task_viewer/sorting.py
+msgid "priority"
+msgstr "prioridade"
+
+#: src/task_viewer/sorting.py
+msgid "name"
+msgstr "nome"
+
+#: src/task_viewer/sorting.py
+msgid "id"
+msgstr "id"
+
+#: src/task_viewer/ui/app.py
+#, python-brace-format
+msgid "… and {n} more"
+msgstr "… e mais {n}"
+
+#: src/task_viewer/ui/app.py
+msgid "Skipped files"
+msgstr "Arquivos ignorados"
+
+#: src/task_viewer/ui/app.py
+msgid "The backlog no longer has readable tasks."
+msgstr "O backlog não tem mais tasks legíveis."
+
+#: src/task_viewer/ui/app.py
+#, python-brace-format
+msgid "{n} task reloaded."
+msgid_plural "{n} tasks reloaded."
+msgstr[0] "{n} task recarregada."
+msgstr[1] "{n} tasks recarregadas."
+
+#: src/task_viewer/ui/app.py
+msgid "⚠  Backlog not found"
+msgstr "⚠  Backlog não encontrado"
+
+#: src/task_viewer/ui/board.py
+msgid "Open"
+msgstr "Abrir"
+
+#: src/task_viewer/ui/board.py
+msgid "Directory"
+msgstr "Diretório"
+
+#: src/task_viewer/ui/board.py
+msgid "Sort"
+msgstr "Ordenar"
+
+#: src/task_viewer/ui/board.py
+msgid "Reverse"
+msgstr "Inverter"
+
+#: src/task_viewer/ui/board.py
+msgid "Filter"
+msgstr "Filtrar"
+
+#: src/task_viewer/ui/board.py
+msgid "Reload"
+msgstr "Recarregar"
+
+#: src/task_viewer/ui/board.py
+msgid "Help"
+msgstr "Ajuda"
+
+#: src/task_viewer/ui/board.py
+msgid "Quit"
+msgstr "Sair"
+
+#: src/task_viewer/ui/board.py
+msgid "filter by id, title, label…  (Enter keeps it, Esc clears it)"
+msgstr "filtrar por id, título, label…  (Enter mantém, Esc limpa)"
+
+#: src/task_viewer/ui/board.py
+msgid "no backlog open — press o to choose a directory"
+msgstr "nenhum backlog aberto — pressione o para escolher um diretório"
+
+#: src/task_viewer/ui/board.py
+#, python-brace-format
+msgid "{n} of {total} task"
+msgid_plural "{n} of {total} tasks"
+msgstr[0] "{n} de {total} task"
+msgstr[1] "{n} de {total} tasks"
+
+#: src/task_viewer/ui/board.py
+msgid "filter:"
+msgstr "filtro:"
+
+#: src/task_viewer/ui/board.py
+#, python-brace-format
+msgid "{n} task"
+msgid_plural "{n} tasks"
+msgstr[0] "{n} task"
+msgstr[1] "{n} tasks"
+
+#: src/task_viewer/ui/board.py
+msgid "order:"
+msgstr "ordem:"
+
+#: src/task_viewer/ui/board.py
+#, python-brace-format
+msgid "{n} file skipped"
+msgid_plural "{n} files skipped"
+msgstr[0] "{n} arquivo ignorado"
+msgstr[1] "{n} arquivos ignorados"
+
+#: src/task_viewer/ui/confirm.py
+msgid "Do you really want to quit?"
+msgstr "Deseja realmente sair?"
+
+#: src/task_viewer/ui/confirm.py src/task_viewer/ui/help.py
+msgid "Yes"
+msgstr "Sim"
+
+#: src/task_viewer/ui/confirm.py src/task_viewer/ui/help.py
+msgid "No"
+msgstr "Não"
+
+#: src/task_viewer/ui/confirm.py
+msgid "s / y = yes     n / Esc = no"
+msgstr "s / y = sim     n / Esc = não"
+
+#: src/task_viewer/ui/detail.py
+msgid "not found"
+msgstr "não encontrada"
+
+#: src/task_viewer/ui/detail.py
+msgid "(empty)"
+msgstr "(vazio)"
+
+#: src/task_viewer/ui/detail.py src/task_viewer/ui/widgets.py
+msgid "(untitled)"
+msgstr "(sem título)"
+
+#: src/task_viewer/ui/detail.py
+msgid "↑↓ scroll · PgUp/PgDn page · Tab/Shift+Tab fields · ←→ links · Enter open · q/Esc close"
+msgstr "↑↓ rolar · PgUp/PgDn página · Tab/Shift+Tab campos · ←→ vínculos · Enter abrir · q/Esc fechar"
+
+#: src/task_viewer/ui/detail.py
+#, python-brace-format
+msgid "{id} was not found in this backlog."
+msgstr "{id} não encontrada neste backlog."
+
+#: src/task_viewer/ui/detail.py
+msgid "Link"
+msgstr "Vínculo"
+
+#: src/task_viewer/ui/detail.py
+#, python-brace-format
+msgid "{id} was removed from the backlog; showing the last version read."
+msgstr "{id} foi removida do backlog; mostrando a última versão lida."
+
+#: src/task_viewer/ui/help.py
+msgid "Board"
+msgstr "Quadro"
+
+#: src/task_viewer/ui/help.py
+msgid "move between columns and tasks"
+msgstr "navegar entre colunas e tasks"
+
+#: src/task_viewer/ui/help.py
+msgid "first / last task, jump 5"
+msgstr "primeira / última task, pular 5"
+
+#: src/task_viewer/ui/help.py
+msgid "open the task"
+msgstr "abrir a task"
+
+#: src/task_viewer/ui/help.py
+msgid "Enter  or  click"
+msgstr "Enter  ou  clique"
+
+#: src/task_viewer/ui/help.py
+msgid "cycle the sort order: priority → name → id"
+msgstr "alternar a ordem: prioridade → nome → id"
+
+#: src/task_viewer/ui/help.py
+msgid "sort by priority / by name"
+msgstr "ordenar por prioridade / por nome"
+
+#: src/task_viewer/ui/help.py
+msgid "reverse the order"
+msgstr "inverter a ordem"
+
+#: src/task_viewer/ui/help.py
+msgid "filter (Enter keeps it, Esc clears it)"
+msgstr "filtrar (Enter mantém, Esc limpa)"
+
+#: src/task_viewer/ui/help.py
+msgid "o  or  Ctrl+O"
+msgstr "o  ou  Ctrl+O"
+
+#: src/task_viewer/ui/help.py
+msgid "open another directory/project"
+msgstr "abrir outro diretório/projeto"
+
+#: src/task_viewer/ui/help.py
+msgid "F5  or  Ctrl+R"
+msgstr "F5  ou  Ctrl+R"
+
+#: src/task_viewer/ui/help.py
+msgid "reload (also reloads by itself when a file is saved)"
+msgstr "recarregar (também recarrega sozinho ao salvar)"
+
+#: src/task_viewer/ui/help.py
+msgid "quit (asks for confirmation)"
+msgstr "sair (pede confirmação)"
+
+#: src/task_viewer/ui/help.py
+msgid "q  or  Esc"
+msgstr "q  ou  Esc"
+
+#: src/task_viewer/ui/help.py
+msgid "Task details"
+msgstr "Detalhes da task"
+
+#: src/task_viewer/ui/help.py
+msgid "scroll the text one line"
+msgstr "rolar o texto uma linha"
+
+#: src/task_viewer/ui/help.py
+msgid "PgUp PgDn  /  b Space"
+msgstr "PgUp PgDn  /  b Espaço"
+
+#: src/task_viewer/ui/help.py
+msgid "scroll one page"
+msgstr "rolar uma página"
+
+#: src/task_viewer/ui/help.py
+msgid "start / end"
+msgstr "início / fim"
+
+#: src/task_viewer/ui/help.py
+msgid "next / previous field (circular)"
+msgstr "próximo / campo anterior (circular)"
+
+#: src/task_viewer/ui/help.py
+msgid "choose the linked task in the focused field"
+msgstr "escolher a task vinculada no campo focado"
+
+#: src/task_viewer/ui/help.py
+msgid "open the linked task on top"
+msgstr "abrir a task vinculada por cima"
+
+#: src/task_viewer/ui/help.py
+msgid "close this window and go back to the previous one"
+msgstr "fechar esta janela e voltar à anterior"
+
+#: src/task_viewer/ui/help.py
+msgid "Quit confirmation"
+msgstr "Confirmação de saída"
+
+#: src/task_viewer/ui/help.py
+msgid "q / Esc / ? closes"
+msgstr "q / Esc / ? fecha"
+
+#: src/task_viewer/ui/help.py
+msgid "Shortcuts"
+msgstr "Atalhos"
+
+#: src/task_viewer/ui/opendir.py
+#, python-brace-format
+msgid "Point to the {backlog} folder or to the {project} folder that contains it."
+msgstr "Aponte para a pasta {backlog} ou para a pasta do {project} que a contém."
+
+#: src/task_viewer/ui/opendir.py
+msgid "project"
+msgstr "projeto"
+
+#: src/task_viewer/ui/opendir.py
+msgid "~/Projects/my-project"
+msgstr "~/Projects/meu-projeto"
+
+#: src/task_viewer/ui/opendir.py
+msgid "Recent"
+msgstr "Recentes"
+
+#: src/task_viewer/ui/opendir.py
+msgid "Browse"
+msgstr "Navegar"
+
+#: src/task_viewer/ui/opendir.py
+msgid ""
+"Enter opens · → completes the path · Tab switches panes · in the tree: Enter expands, o opens · "
+"Esc cancels"
+msgstr ""
+"Enter abre · → completa o caminho · Tab alterna painéis · na árvore: Enter expande, o abre · Esc "
+"cancela"
+
+#: src/task_viewer/ui/opendir.py
+msgid "Open backlog"
+msgstr "Abrir backlog"
+
+#: src/task_viewer/ui/opendir.py
+msgid "type a path"
+msgstr "digite um caminho"
+
+#: src/task_viewer/ui/opendir.py
+msgid "✗ no backlog here"
+msgstr "✗ nenhum backlog aqui"
+
+#: src/task_viewer/ui/opendir.py
+msgid "✓ backlog found:"
+msgstr "✓ backlog encontrado:"
+
