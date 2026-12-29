@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from dataclasses import replace
 from pathlib import Path
 from typing import ClassVar
@@ -59,6 +60,7 @@ class BoardScreen(Screen):
         self.backlog: Backlog | None = None
         self.cards: dict[str, TaskCard] = {}
         self._filter_timer = None
+        self._refresh_lock = asyncio.Lock()
 
     @property
     def active_bindings(self) -> dict[str, ActiveBinding]:
@@ -107,7 +109,14 @@ class BoardScreen(Screen):
 
         Filtro só mostra/oculta; recarga atualiza cartões no lugar; só colunas
         cuja sequência de tasks mudou (ordem, inclusão, remoção) são remontadas.
+
+        Um redesenho por vez: o app e a tela podem pedir juntos (ao iniciar, numa
+        recarga) e, intercalados, montariam o mesmo cartão duas vezes.
         """
+        async with self._refresh_lock:
+            await self._refresh_board()
+
+    async def _refresh_board(self) -> None:
         if not self.query(BoardColumn):
             return  # ainda não montada; on_mount desenha
         rebuild: list[Column] = []
