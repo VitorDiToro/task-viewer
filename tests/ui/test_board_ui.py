@@ -1,3 +1,4 @@
+import asyncio
 from pathlib import Path
 
 from task_viewer.model import Column
@@ -207,3 +208,17 @@ async def test_filter_is_debounced_on_large_backlogs(make_app, project):
         assert board.model.visible == 6
         await pilot.pause(0.4)
         assert board.model.visible == 1
+
+
+async def test_overlapping_refreshes_mount_each_card_once(make_app, project):
+    """Ao iniciar, o app e a tela desenham o quadro ao mesmo tempo."""
+    app = make_app(project)
+    async with app.run_test(size=SIZE) as pilot:
+        await pilot.pause()
+        board = app.screen
+        for column in Column:
+            await board.column_widget(column).list.remove_children()
+        await asyncio.gather(board.refresh_board(), board.refresh_board())
+        assert col_ids(board, Column.TODO) == ["task-3", "task-10", "task-5"]
+        assert col_ids(board, Column.IN_PROGRESS) == ["task-2"]
+        assert col_ids(board, Column.DONE) == ["task-1", "task-4"]
